@@ -12,5 +12,11 @@ export function statusLabel(product) {
   return product.type === 'rent' ? 'ปล่อยเช่าแล้ว' : 'ขายแล้ว'
 }
 
+// 'YYYY-MM-DD' -> '14 ต.ค. 2569' (แยกส่วนเองเพื่อไม่ให้ timezone ทำให้วันเลื่อน)
+export function thaiDate(ymd) {
+  const [y, m, d] = ymd.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' })
+}
+
 export const dateText = (iso) =>
   new Date(iso).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' })

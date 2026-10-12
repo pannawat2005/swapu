@@ -1,0 +1,138 @@
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import api, { errorMessage } from '../api'
+import { useApi } from '../useApi'
+import { baht, thaiDate } from '../utils'
+
+const STATUS = {
+  pending: { label: 'รอเจ้าของตอบรับ', badge: 'badge-rent' },
+  approved: { label: 'เจ้าของรับแล้ว', badge: 'badge-ok' },
+  picked_up: { label: 'กำลังเช่าอยู่', badge: 'badge-sale' },
+  returned: { label: 'คืนของแล้ว', badge: 'badge-muted' },
+  rejected: { label: 'ถูกปฏิเสธ', badge: 'badge-muted' },
+  cancelled: { label: 'ยกเลิกแล้ว', badge: 'badge-muted' },
+}
+
+const ACTIONS = {
+  approve: { label: 'รับคำขอ', primary: true },
+  reject: { label: 'ปฏิเสธ', danger: true, confirm: 'ปฏิเสธคำขอเช่านี้ใช่ไหม' },
+  cancel: { label: 'ยกเลิก', danger: true, confirm: 'ยกเลิกรายการเช่านี้ใช่ไหม' },
+  pickup: { label: 'ส่งมอบของแล้ว', primary: true },
+  return: { label: 'รับของคืนแล้ว', primary: true },
+}
+
+export default function RentalsPage() {
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') === 'requests' ? 'requests' : 'mine'
+  const { data, error, loading, reload } = useApi(tab === 'requests' ? '/my/rental-requests' : '/my/rentals')
+  const [busyId, setBusyId] = useState(null)
+  const [actionError, setActionError] = useState('')
+
+  async function act(rental, action) {
+    const meta = ACTIONS[action]
+    if (meta.confirm && !window.confirm(meta.confirm)) return
+    setBusyId(rental.id)
+    setActionError('')
+    try {
+      await api.post(`/rentals/${rental.id}/${action}`)
+      reload()
+    } catch (err) {
+      setActionError(errorMessage(err))
+      reload()
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const rentals = data?.data || []
+
+  return (
+    <>
+      <div className="page-head">
+        <h1 className="page-title">การเช่า</h1>
+        <p className="page-sub">ติดตามสถานะและวันคืนของ หรือตอบรับคำขอเช่าสินค้าของคุณ</p>
+      </div>
+
+      <div className="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'mine'} className={tab === 'mine' ? 'is-active' : ''} onClick={() => setParams({})}>
+          ที่ฉันเช่า
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'requests'} className={tab === 'requests' ? 'is-active' : ''} onClick={() => setParams({ tab: 'requests' })}>
+          คำขอเช่าสินค้าของฉัน
+        </button>
+      </div>
+
+      {(error || actionError) && <p className="notice notice-error" role="alert">{actionError || error}</p>}
+      {loading && !data && <p className="page-sub">กำลังโหลด…</p>}
+
+      {data && rentals.length === 0 && (
+        <div className="empty">
+          <p className="empty-title">{tab === 'mine' ? 'คุณยังไม่ได้เช่าอะไร' : 'ยังไม่มีคำขอเช่าสินค้าของคุณ'}</p>
+          {tab === 'mine' && <Link to="/?type=rent" className="btn btn-primary">ดูสินค้าให้เช่า</Link>}
+        </div>
+      )}
+
+      <ul className="rows">
+        {rentals.map((rental) => {
+          const status = STATUS[rental.status]
+          const other = tab === 'mine'
+            ? `เจ้าของ: ${rental.owner.name}`
+            : `ผู้เช่า: ${rental.renter.name}`
+          return (
+            <li key={rental.id} className="rental">
+              <div className="rental-top">
+                {rental.product.image ? (
+                  <img className="thumb thumb-sm" src={rental.product.image} alt="" />
+                ) : (
+                  <div className="thumb thumb-sm thumb-empty">ไม่มีรูป</div>
+                )}
+                <div className="row-main">
+                  {rental.product.deleted ? (
+                    <span className="row-title">{rental.product.title} (ประกาศถูกลบแล้ว)</span>
+                  ) : (
+                    <Link to={`/products/${rental.product.id}`} className="row-title">{rental.product.title}</Link>
+                  )}
+                  <p className="card-meta">{other}</p>
+                </div>
+                <span className={`badge ${status.badge}`}>{status.label}</span>
+              </div>
+
+              <dl className="rental-facts">
+                <div><dt>ช่วงเช่า</dt><dd>{thaiDate(rental.start_date)} – {thaiDate(rental.end_date)} ({rental.days} วัน)</dd></div>
+                <div><dt>ค่าเช่า</dt><dd>{baht(rental.price_per_day)} × {rental.days} = {baht(rental.rent_total)}</dd></div>
+                <div><dt>มัดจำ</dt><dd>{baht(rental.deposit)}</dd></div>
+                <div><dt>ยอดรวม</dt><dd><strong>{baht(rental.total_amount)}</strong></dd></div>
+              </dl>
+
+              {tab === 'mine' && rental.status === 'approved' && (
+                <p className="card-meta">เจ้าของรับแล้ว นัดรับของกับเจ้าของก่อนถึงวันที่ {thaiDate(rental.start_date)}</p>
+              )}
+              {tab === 'mine' && rental.status === 'picked_up' && (
+                <p className="card-meta">อย่าลืมคืนของภายในวันที่ {thaiDate(rental.end_date)}</p>
+              )}
+
+              {rental.actions.length > 0 && (
+                <div className="rental-actions">
+                  {rental.actions.map((action) => {
+                    const meta = ACTIONS[action]
+                    return (
+                      <button
+                        key={action}
+                        type="button"
+                        className={`btn ${meta.primary ? 'btn-primary' : meta.danger ? 'btn-danger' : 'btn-outline'}`}
+                        disabled={busyId === rental.id}
+                        onClick={() => act(rental, action)}
+                      >
+                        {meta.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </>
+  )
+}

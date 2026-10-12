@@ -23,6 +23,7 @@ export default function Layout() {
           <nav className="nav-links" aria-label="เมนูหลัก">
             <NavLink to="/" end>ตลาด</NavLink>
             <NavLink to="/my-products">ประกาศของฉัน</NavLink>
+            <NavLink to="/rentals">การเช่า</NavLink>
           </nav>
 
           <div className="nav-user">

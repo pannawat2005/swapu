@@ -6,6 +6,7 @@ import MyProductsPage from './pages/MyProductsPage'
 import ProductDetailPage from './pages/ProductDetailPage'
 import ProductFormPage from './pages/ProductFormPage'
 import ProductsPage from './pages/ProductsPage'
+import RentalsPage from './pages/RentalsPage'
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="products/:id" element={<ProductDetailPage />} />
           <Route path="products/:id/edit" element={<ProductFormPage />} />
           <Route path="my-products" element={<MyProductsPage />} />
+          <Route path="rentals" element={<RentalsPage />} />
         </Route>
       </Route>
 

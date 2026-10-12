@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import api, { errorMessage } from '../api'
 import { useAuth } from '../auth/authContext'
+import RentalBooking from '../components/RentalBooking'
 import { useApi } from '../useApi'
 import { TYPE_LABEL, baht, dateText, priceText, statusLabel } from '../utils'
 
@@ -144,12 +145,14 @@ function ProductDetail({ id }) {
                 </button>
               </div>
             </div>
+          ) : isRent && product.status !== 'closed' ? (
+            <RentalBooking product={product} />
           ) : (
             <div className="manage">
               <button type="button" className="btn btn-primary btn-block" disabled>
                 แชทกับผู้ลงประกาศ (เร็วๆ นี้)
               </button>
-              <p className="card-meta">ระบบแชทและจองคิวเช่ากำลังพัฒนา</p>
+              <p className="card-meta">ระบบแชทกำลังพัฒนา</p>
             </div>
           )}
         </section>
