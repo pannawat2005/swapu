@@ -1,23 +1,106 @@
 @import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;700&display=swap');
 
-:root {
+/* ธีมสี: เปลี่ยนทั้งเว็บได้จากตัวแปรชุดนี้ (สว่าง = "Aurora", มืด = "Midnight") */
+:root,
+:root[data-theme='light'] {
   color-scheme: light;
 
-  /* เปลี่ยนสีทั้งหน้าได้จากตัวแปรชุดนี้ */
-  --bg: #fff8e6;
+  --bg: #f2f4ff;
+  --bg-glow-1: rgb(99 102 241 / 0.2);
+  --bg-glow-2: rgb(34 211 238 / 0.16);
+  --bg-glow-3: rgb(167 139 250 / 0.16);
   --card: #ffffff;
-  --ink: #1f2140;
-  --muted: #5b5f80;
-  --faint: #7a7e9c;
+  --card-hover: #f8f8ff;
+  --ink: #151936;
+  --muted: #535a7d;
+  --faint: #5f6689;
+  --field: #f0f1ff;
+  --line: #dadef5;
+  --line-strong: #bfc5ec;
+
   --primary: #4f46e5;
   --primary-hover: #4338ca;
-  --primary-soft: #eceafd;
+  --primary-soft: #e8e7ff;
+  --primary-grad: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  --primary-grad-hover: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+  --primary-disabled: #aeabea;
+  --accent: #0891b2;
+  --focus: #06b6d4;
   --yellow: #ffd84d;
-  --field: #f6f5ff;
-  --line: #dedcf3;
+
   --error: #c62840;
   --ok: #0b7a55;
+  --err-bg: #fdecef;
+  --err-line: #f2c4cb;
+  --err-fg: #c62840;
+  --ok-bg: #d8f5e8;
+  --ok-soft: #effaf4;
+  --ok-line: #bfe8d3;
+  --ok-fg: #0b6445;
+  --warn-bg: #fff1b8;
+  --warn-soft: #fff8dc;
+  --warn-line: #f0c64a;
+  --warn-fg: #6b5200;
+  --chip-bg: #eceef9;
+  --chip-fg: #4d5170;
+  --star-off: #d9dcf2;
+  --day-past: #b3b8d0;
+  --row-deleted: #f8f4f6;
+
+  --glow-rgb: 79 70 229;
+  --shadow-rgb: 22 26 53;
+  --nav-bg: rgb(255 255 255 / 0.78);
   --font: 'Anuphan', 'Noto Sans Thai', 'Leelawadee UI', Tahoma, system-ui, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #090d1e;
+  --bg-glow-1: rgb(99 102 241 / 0.3);
+  --bg-glow-2: rgb(34 211 238 / 0.18);
+  --bg-glow-3: rgb(167 139 250 / 0.2);
+  --card: #121933;
+  --card-hover: #18214a;
+  --ink: #e9edff;
+  --muted: #a8b1d8;
+  --faint: #8b95c0;
+  --field: #0d1329;
+  --line: #232c57;
+  --line-strong: #364182;
+
+  --primary: #7b79ff;
+  --primary-hover: #9d9fff;
+  --primary-soft: rgb(123 121 255 / 0.18);
+  --primary-grad: linear-gradient(135deg, #5b52f0 0%, #7c3aed 100%);
+  --primary-grad-hover: linear-gradient(135deg, #6a62ff 0%, #8b4bf5 100%);
+  --primary-disabled: #343a78;
+  --accent: #22d3ee;
+  --focus: #22d3ee;
+  --yellow: #ffd84d;
+
+  --error: #ff8fa3;
+  --ok: #6ee7b7;
+  --err-bg: rgb(255 90 120 / 0.13);
+  --err-line: rgb(255 90 120 / 0.38);
+  --err-fg: #ff9db0;
+  --ok-bg: rgb(52 211 153 / 0.17);
+  --ok-soft: rgb(52 211 153 / 0.1);
+  --ok-line: rgb(52 211 153 / 0.38);
+  --ok-fg: #6ee7b7;
+  --warn-bg: rgb(250 204 21 / 0.17);
+  --warn-soft: rgb(250 204 21 / 0.09);
+  --warn-line: rgb(250 204 21 / 0.4);
+  --warn-fg: #fde68a;
+  --chip-bg: #1e2750;
+  --chip-fg: #b6bfe6;
+  --star-off: #2b3466;
+  --day-past: #4a5384;
+  --row-deleted: #0f152d;
+
+  --glow-rgb: 123 121 255;
+  --shadow-rgb: 0 0 0;
+  --nav-bg: rgb(9 13 30 / 0.72);
 }
 
 * { box-sizing: border-box; }
@@ -40,19 +123,25 @@ body {
   font-size: 16px;
   letter-spacing: 0;
   color: var(--ink);
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(60rem 38rem at 92% -8%, var(--bg-glow-1), transparent 62%),
+    radial-gradient(52rem 34rem at -8% 108%, var(--bg-glow-2), transparent 60%),
+    radial-gradient(40rem 28rem at 55% 55%, var(--bg-glow-3), transparent 70%);
+  background-attachment: fixed;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s, color 0.25s;
 }
+::selection { background: rgb(var(--glow-rgb) / 0.3); }
 
-/* พื้นหลังครีมพร้อมวงกลมสีสดตกแต่ง */
+/* หน้า login: ลูกแก้วเรืองแสงเบลอๆ ตกแต่งบนพื้นหลังออโรรา */
 .frame {
   position: relative;
   overflow: hidden;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
 }
 .frame::before,
 .frame::after {
@@ -60,22 +149,23 @@ body {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
+  filter: blur(46px);
 }
 .frame::before {
-  width: clamp(260px, 42vw, 520px);
+  width: clamp(240px, 38vw, 480px);
   aspect-ratio: 1;
-  top: -18%;
-  right: -10%;
-  background: var(--yellow);
-  opacity: 0.55;
+  top: -14%;
+  right: -8%;
+  background: linear-gradient(135deg, #7c3aed, #22d3ee);
+  opacity: 0.38;
 }
 .frame::after {
-  width: clamp(220px, 36vw, 440px);
+  width: clamp(200px, 32vw, 400px);
   aspect-ratio: 1;
-  bottom: -16%;
-  left: -10%;
-  background: var(--primary);
-  opacity: 0.16;
+  bottom: -14%;
+  left: -8%;
+  background: linear-gradient(135deg, #4f46e5, #22d3ee);
+  opacity: 0.3;
 }
 
 .back {
@@ -108,7 +198,7 @@ body {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 28px;
-  box-shadow: 0 24px 60px -24px rgba(79, 70, 229, 0.35), 0 4px 14px rgba(31, 33, 64, 0.06);
+  box-shadow: 0 24px 60px -24px rgb(var(--glow-rgb) / 0.35), 0 4px 14px rgb(var(--shadow-rgb) / 0.06);
 }
 .frame { padding: 72px 0 32px; }
 
@@ -162,8 +252,8 @@ body {
   background: var(--primary-soft);
   color: var(--primary-hover);
 }
-.chips li:nth-child(2) { background: #fff1b8; color: #6b5200; }
-.chips li:nth-child(3) { background: #d8f5e8; color: #0b6445; }
+.chips li:nth-child(2) { background: var(--warn-bg); color: var(--warn-fg); }
+.chips li:nth-child(3) { background: var(--ok-bg); color: var(--ok-fg); }
 
 .field-label {
   display: block;
@@ -184,8 +274,8 @@ body {
   transition: border-color 0.15s, background 0.15s;
 }
 .field::placeholder { color: var(--faint); }
-.field:hover { border-color: #c4c0ea; }
-.field:focus { outline: none; border-color: var(--primary); background: #fff; }
+.field:hover { border-color: var(--line-strong); }
+.field:focus { outline: none; border-color: var(--primary); background: var(--card); }
 .field.otp {
   font-size: 1.6rem;
   font-weight: 700;
@@ -198,10 +288,10 @@ body {
 .btn-secondary:focus-visible,
 .link:focus-visible,
 .back:focus-visible {
-  outline: 3px solid var(--yellow);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
-.field:focus-visible { box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.18); }
+.field:focus-visible { box-shadow: 0 0 0 4px rgb(var(--glow-rgb) / 0.18); }
 
 .btn-primary {
   width: 100%;
@@ -214,13 +304,13 @@ body {
   border-radius: 14px;
   color: #fff;
   cursor: pointer;
-  background: var(--primary);
-  box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.6);
+  background: var(--primary-grad);
+  box-shadow: 0 6px 16px -6px rgb(var(--glow-rgb) / 0.6);
   transition: background 0.15s, transform 0.1s;
 }
-.btn-primary:hover { background: var(--primary-hover); }
+.btn-primary:hover { background: var(--primary-grad-hover); }
 .btn-primary:active { transform: translateY(1px); }
-.btn-primary:disabled { background: #a9a6e8; box-shadow: none; cursor: not-allowed; }
+.btn-primary:disabled { background: var(--primary-disabled); box-shadow: none; cursor: not-allowed; }
 
 .btn-secondary {
   display: flex;
@@ -234,7 +324,7 @@ body {
   padding: 12px 18px;
   border: 1.5px solid var(--line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
@@ -262,13 +352,13 @@ body {
 .google-wrap { position: relative; height: 48px; }
 .google-visual { height: 100%; pointer-events: none; }
 .google-wrap:hover .google-visual { background: var(--primary-soft); border-color: var(--primary); }
-.google-wrap:focus-within .google-visual { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.google-wrap:focus-within .google-visual { outline: 3px solid var(--focus); outline-offset: 2px; }
 /* ปุ่มจริงของ Google โปร่งใส วางทับให้คลิกได้ */
 .google-slot {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  opacity: 0.01;
+  opacity: 0.004; /* ปุ่มจริงของ Google โปร่งใสเกือบสนิท (ยังรับคลิกได้ตามปกติ) */
   cursor: pointer;
 }
 .google-slot > div,

@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { useAuth } from '../auth/authContext'
 import { useApi } from '../useApi'
 import { Mark } from './Brand'
+import ThemeToggle from './ThemeToggle'
 
 const POLL_MS = 20000
 
@@ -72,6 +73,7 @@ export default function Layout() {
           </nav>
 
           <div className="nav-user">
+            <ThemeToggle />
             <Link to="/products/new" className="btn btn-primary">+ ลงขาย</Link>
             <Link to="/profile" className="nav-name" title={`${user.email} (แก้โปรไฟล์)`}>{user.name}</Link>
             {user.role === 'admin' && <span className="admin-badge">แอดมิน</span>}

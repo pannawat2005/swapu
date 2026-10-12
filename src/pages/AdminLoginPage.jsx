@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import api, { errorMessage, fieldErrors } from '../api'
 import { useAuth } from '../auth/authContext'
 import { Mark } from '../components/Brand'
+import ThemeToggle from '../components/ThemeToggle'
 
 // ผู้ดูแลระบบล็อกอินด้วยชื่อผู้ใช้ + รหัสผ่าน (นักศึกษาใช้หน้า /login ด้วยอีเมล + OTP/Google)
 export default function AdminLoginPage() {
@@ -36,6 +37,7 @@ export default function AdminLoginPage() {
 
   return (
     <div className="frame">
+      <ThemeToggle className="theme-toggle-float" />
       <main className="center">
         <Mark />
         <form className="step" onSubmit={submit} noValidate>

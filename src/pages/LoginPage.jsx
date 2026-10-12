@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import api, { errorMessage } from '../api'
 import { useAuth } from '../auth/authContext'
 import { GoogleLogo, Mark } from '../components/Brand'
+import ThemeToggle from '../components/ThemeToggle'
 
 const DEFAULT_DOMAIN = 'email.kmutnb.ac.th' // พิมพ์แค่รหัสนักศึกษา จะต่อท้ายให้
 const STUDENT_EMAIL = /^s\d{13}@(email\.)?kmutnb\.ac\.th$/ // ตรงกับ student_email_pattern ใน config/swapu.php
@@ -168,6 +169,7 @@ export default function LoginPage() {
 
   return (
     <div className="frame">
+      <ThemeToggle className="theme-toggle-float" />
       <main className="center">
         <Mark />
 
