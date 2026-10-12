@@ -21,6 +21,13 @@ class ProductImageController extends Controller
         $request->validate([
             'images' => ['required', 'array', 'min:1', 'max:' . self::MAX_IMAGES],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'images.required' => 'กรุณาเลือกรูปภาพ',
+            'images.max' => 'แนบรูปได้สูงสุด ' . self::MAX_IMAGES . ' รูปต่อประกาศ',
+            'images.*.image' => 'ไฟล์ต้องเป็นรูปภาพ',
+            'images.*.mimes' => 'รองรับเฉพาะไฟล์ JPG, PNG, WebP',
+            'images.*.max' => 'รูปแต่ละรูปต้องไม่เกิน 5 MB',
+            'images.*.uploaded' => 'อัปโหลดรูปไม่สำเร็จ ไฟล์อาจใหญ่เกินที่เซิร์ฟเวอร์กำหนด',
         ]);
 
         $existing = $product->images()->count();

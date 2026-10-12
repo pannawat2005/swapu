@@ -16,6 +16,34 @@ class ProductRequest extends FormRequest
         return true; // สิทธิ์แก้ไข/ลบตรวจใน ProductPolicy
     }
 
+    public function attributes(): array
+    {
+        return [
+            'title' => 'ชื่อสินค้า',
+            'description' => 'รายละเอียด',
+            'category_id' => 'หมวดหมู่',
+            'type' => 'ประเภท',
+            'price' => 'ราคาขาย',
+            'rent_price_per_day' => 'ค่าเช่าต่อวัน',
+            'deposit' => 'เงินมัดจำ',
+            'status' => 'สถานะ',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'required' => 'กรุณาระบุ:attribute',
+            'string' => ':attributeไม่ถูกต้อง',
+            'integer' => ':attributeต้องเป็นตัวเลขจำนวนเต็ม',
+            'max' => ':attributeต้องไม่เกิน :max',
+            'min' => ':attributeต้องไม่น้อยกว่า :min',
+            'exists' => ':attributeไม่ถูกต้อง',
+            'enum' => ':attributeไม่ถูกต้อง',
+            'prohibited' => 'ไม่อนุญาตให้ระบุ:attribute',
+        ];
+    }
+
     public function rules(): array
     {
         $product = $this->route('product');
