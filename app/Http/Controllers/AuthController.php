@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use App\Models\OtpCode;
 use App\Models\User;
+use App\Support\PasswordPolicy;
 use App\Support\StudentEmail;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +24,9 @@ class AuthController extends Controller
     private const RESEND_COOLDOWN_SECONDS = 60;
     private const MAX_PER_HOUR = 5;
     private const TOKEN_DAYS = 30;
+    private const ADMIN_TOKEN_HOURS = 8;
+    // แฮชหลอก (ของข้อความสุ่ม) ไว้ตรวจเวลาเมื่อชื่อผู้ใช้ไม่มีอยู่จริง
+    private const DUMMY_HASH = '$2y$12$qcKDXgCfELvKDhtw9na/YeCsuydtXCTR0Ms4b/w/9bATwkmBTpBZC';
     public const SUSPENDED_MESSAGE = 'บัญชีของคุณถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ';
 
     public function requestOtp(Request $request): JsonResponse
@@ -182,6 +189,53 @@ class AuthController extends Controller
             'token' => $token,
             'user' => $user,
         ]);
+    }
+
+    // บัญชีแอดมินล็อกอินด้วยชื่อผู้ใช้ + รหัสผ่าน (แยกจากบัญชีนักศึกษาที่ใช้อีเมล + OTP/Google)
+    public function adminLogin(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'username' => ['required', 'string', 'max:50'],
+            'password' => ['required', 'string', 'max:200'],
+        ], [
+            'username.required' => 'กรุณากรอกชื่อผู้ใช้',
+            'password.required' => 'กรุณากรอกรหัสผ่าน',
+        ]);
+
+        $username = Str::lower(trim($data['username']));
+        $limiterKey = 'admin-login:' . $username . '|' . $request->ip();
+
+        // ลองผิดเกิน 5 ครั้ง รอ 5 นาที (นับแยกตามชื่อผู้ใช้ + IP กันเดารหัส)
+        if (RateLimiter::tooManyAttempts($limiterKey, 5)) {
+            $wait = RateLimiter::availableIn($limiterKey);
+
+            return response()->json(['message' => "ลองผิดหลายครั้งเกินไป กรุณารออีก {$wait} วินาที"], 429);
+        }
+
+        $user = User::where('username', $username)->where('role', UserRole::Admin->value)->first();
+
+        // ถ้าไม่พบผู้ใช้ ก็ตรวจกับแฮชหลอกให้ใช้เวลาใกล้เคียงกัน (ไม่ให้เดาได้ว่าชื่อผู้ใช้มีอยู่จริง)
+        $valid = Hash::check($data['password'], $user?->password ?: self::DUMMY_HASH) && $user !== null && $user->password;
+
+        if (! $valid) {
+            RateLimiter::hit($limiterKey, 300);
+
+            return response()->json(['message' => 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'], 422);
+        }
+
+        // รหัสสั้นๆ อย่าง "admin" ใช้ได้เฉพาะเครื่องพัฒนา เปิดให้คนอื่นเข้าได้เมื่อไหร่ต้องเปลี่ยนก่อน
+        if (! app()->environment('local') && PasswordPolicy::isWeak($data['password'])) {
+            return response()->json([
+                'message' => PasswordPolicy::weakMessage() . ' เปลี่ยนด้วยคำสั่ง php artisan swapu:create-admin ' . $username,
+            ], 403);
+        }
+
+        RateLimiter::clear($limiterKey);
+
+        // โทเคนแอดมินอายุสั้นกว่านักศึกษา (8 ชั่วโมง)
+        $token = $user->createToken('admin', ['*'], now()->addHours(self::ADMIN_TOKEN_HOURS))->plainTextToken;
+
+        return response()->json(['token' => $token, 'user' => $user]);
     }
 
     public function me(Request $request): JsonResponse

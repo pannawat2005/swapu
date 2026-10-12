@@ -28,6 +28,7 @@ Route::prefix('auth')->group(function () {
     Route::post('request-otp', [AuthController::class, 'requestOtp'])->middleware('throttle:5,1');
     Route::post('verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1');
     Route::post('google', [AuthController::class, 'google'])->middleware('throttle:10,1');
+    Route::post('admin-login', [AuthController::class, 'adminLogin'])->middleware('throttle:20,1');
 });
 
 Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function () {
