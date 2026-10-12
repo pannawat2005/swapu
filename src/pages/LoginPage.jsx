@@ -10,6 +10,11 @@ const COOLDOWN = 60 // ตรงกับ RESEND_COOLDOWN_SECONDS ใน AuthCon
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
 
+// อีเมลส่วนตัวสำหรับทดสอบ ใช้เฉพาะตอน npm run dev (ตรงกับ TEST_EMAILS ฝั่งหลังบ้านที่ใช้ได้เฉพาะ APP_ENV=local)
+const TEST_EMAILS = import.meta.env.DEV
+  ? (import.meta.env.VITE_TEST_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)
+  : []
+
 const normalizeEmail = (v) => {
   v = v.trim().toLowerCase()
   return v && !v.includes('@') ? `${v}@${DEFAULT_DOMAIN}` : v
@@ -116,7 +121,7 @@ export default function LoginPage() {
       setMsg({ text: 'กรอกอีเมลนักศึกษา มจพ. ก่อน', kind: 'error' })
       return
     }
-    if (!STUDENT_EMAIL.test(target)) {
+    if (!STUDENT_EMAIL.test(target) && !TEST_EMAILS.includes(target)) {
       setMsg({ text: 'ใช้ได้เฉพาะอีเมลนักศึกษา เช่น s6806021411163@kmutnb.ac.th', kind: 'error' })
       return
     }
