@@ -66,6 +66,12 @@ export default function AdminDashboard() {
         ))}
       </Group>
 
+      <Group title="รายงานและรีวิว">
+        <Stat value={data.reports.open} label="รายงานรอตรวจสอบ" tone={data.reports.open > 0 ? 'warn' : ''} />
+        <Stat value={data.reports.total} label="รายงานทั้งหมด" />
+        <Stat value={data.reviews.total} label="รีวิวทั้งหมด" />
+      </Group>
+
       <Group title="อื่นๆ">
         <Stat value={data.categories} label="หมวดหมู่" />
       </Group>

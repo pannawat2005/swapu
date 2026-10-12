@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import api, { errorMessage } from '../api'
 import { useAuth } from '../auth/authContext'
 import RentalBooking from '../components/RentalBooking'
+import ReportButton from '../components/ReportButton'
+import { Stars } from '../components/Stars'
 import WishlistButton from '../components/WishlistButton'
 import { useApi } from '../useApi'
 import { TYPE_LABEL, baht, dateText, priceText, statusLabel } from '../utils'
@@ -120,7 +122,10 @@ function ProductDetail({ id }) {
           <dl className="facts">
             <div>
               <dt>ผู้ลงประกาศ</dt>
-              <dd>{product.owner.name}</dd>
+              <dd>
+                <Link to={`/users/${product.owner.id}`}>{product.owner.name}</Link>
+                <span className="owner-rating"><Stars value={product.owner.rating_avg} count={product.owner.rating_count} /></span>
+              </dd>
             </div>
             <div>
               <dt>ลงเมื่อ</dt>
@@ -155,6 +160,7 @@ function ProductDetail({ id }) {
             <>
               {isRent && product.status !== 'closed' && <RentalBooking product={product} />}
               <ContactBox owner={product.owner} />
+              <ReportButton targetType="product" targetId={product.id} label="รายงานประกาศนี้" />
             </>
           )}
         </section>

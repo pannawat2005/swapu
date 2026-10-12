@@ -6,6 +6,7 @@ import AdminCategories from './pages/admin/AdminCategories'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminProducts from './pages/admin/AdminProducts'
+import AdminReports from './pages/admin/AdminReports'
 import AdminUsers from './pages/admin/AdminUsers'
 import LoginPage from './pages/LoginPage'
 import MyProductsPage from './pages/MyProductsPage'
@@ -13,6 +14,7 @@ import ProductDetailPage from './pages/ProductDetailPage'
 import ProductFormPage from './pages/ProductFormPage'
 import ProductsPage from './pages/ProductsPage'
 import ProfilePage from './pages/ProfilePage'
+import UserProfilePage from './pages/UserProfilePage'
 import WishlistPage from './pages/WishlistPage'
 import RentalsPage from './pages/RentalsPage'
 
@@ -31,12 +33,14 @@ export default function App() {
           <Route path="rentals" element={<RentalsPage />} />
           <Route path="wishlist" element={<WishlistPage />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="users/:id" element={<UserProfilePage />} />
 
           <Route element={<AdminRoute />}>
             <Route path="admin" element={<AdminLayout />}>
               <Route index element={<AdminDashboard />} />
               <Route path="users" element={<AdminUsers />} />
               <Route path="products" element={<AdminProducts />} />
+              <Route path="reports" element={<AdminReports />} />
               <Route path="categories" element={<AdminCategories />} />
             </Route>
           </Route>

@@ -323,6 +323,48 @@ a.nav-name:hover { color: var(--primary); text-decoration: underline; }
 .inline-form-grow { flex: 1; }
 .inline-form-grow .msg { flex-basis: 100%; margin: 0; }
 
+/* ---------- รีวิว / รายงานปัญหา / โปรไฟล์สาธารณะ ---------- */
+.stars { display: inline-flex; align-items: center; gap: 4px; color: #f5b301; font-size: 1rem; letter-spacing: 1px; white-space: nowrap; }
+.stars b { color: var(--ink); font-size: 0.88rem; letter-spacing: 0; }
+.stars-off { color: #dcdaf0; }
+.stars-count, .stars-none { color: var(--muted); font-size: 0.82rem; letter-spacing: 0; }
+.owner-rating { margin-left: 8px; }
+.facts a, .card-meta a, .report-target a { color: var(--primary-hover); }
+.star-input { display: inline-flex; gap: 2px; }
+.star-input button { border: 0; background: none; padding: 2px 4px; font-size: 1.9rem; line-height: 1; color: #dcdaf0; cursor: pointer; }
+.star-input button.is-on { color: #f5b301; }
+.star-input button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 1px; border-radius: 6px; }
+
+.review-form { padding: 14px; background: var(--field); border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; gap: 8px; }
+.review-form .msg { min-height: 0; margin: 0; }
+.my-review { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.report { margin-top: 4px; }
+.report-toggle { font-size: 0.85rem; color: var(--muted); }
+.report-form { margin-top: 8px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; gap: 6px; }
+.report-form .msg { min-height: 0; margin: 0; }
+.report-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.report-sent { margin: 4px 0 0; padding: 10px 14px; background: #effaf4; border: 1px solid #bfe8d3; border-radius: 12px; color: var(--ok); font-size: 0.9rem; }
+
+.profile-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.avatar { width: 64px; height: 64px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--primary); color: #fff; font-size: 1.7rem; font-weight: 700; }
+.profile-info { flex: 1; min-width: 200px; }
+.profile-rating { margin: 2px 0; }
+.profile-flag { margin-left: 8px; }
+.profile-side { margin-left: auto; }
+.profile-section { margin-top: 28px; }
+.review { padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.review-top { display: flex; gap: 12px; align-items: center; }
+.review-comment { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.review-delete { margin-top: 6px; padding: 6px 12px; font-size: 0.82rem; }
+
+.report-card { padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 16px; display: flex; flex-direction: column; gap: 8px; }
+.report-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.report-date { margin-left: auto; }
+.report-target { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 500; }
+.report-details { margin: 0; padding: 10px 14px; background: var(--field); border-radius: 12px; white-space: pre-wrap; word-break: break-word; }
+.report-handle { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.report-handle .msg { min-height: 0; margin: 0; }
+
 /* ---------- มือถือ ---------- */
 @media (max-width: 860px) {
   .toolbar { grid-template-columns: 1fr 1fr; }

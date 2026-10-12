@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import api, { errorMessage } from '../api'
+import ReviewForm from '../components/ReviewForm'
+import { Stars } from '../components/Stars'
 import { useApi } from '../useApi'
 import { baht, thaiDate } from '../utils'
 
@@ -76,7 +78,7 @@ export default function RentalsPage() {
         {rentals.map((rental) => {
           const status = STATUS[rental.status]
           const party = tab === 'mine' ? rental.owner : rental.renter
-          const other = `${tab === 'mine' ? 'เจ้าของ' : 'ผู้เช่า'}: ${party.name}`
+          const role = tab === 'mine' ? 'เจ้าของ' : 'ผู้เช่า'
           return (
             <li key={rental.id} className="rental">
               <div className="rental-top">
@@ -91,7 +93,7 @@ export default function RentalsPage() {
                   ) : (
                     <Link to={`/products/${rental.product.id}`} className="row-title">{rental.product.title}</Link>
                   )}
-                  <p className="card-meta">{other}</p>
+                  <p className="card-meta">{role}: <Link to={`/users/${party.id}`}>{party.name}</Link></p>
                   {party.contact && <p className="contact-line">ติดต่อ: {party.contact}</p>}
                 </div>
                 <span className={`badge ${status.badge}`}>{status.label}</span>
@@ -109,6 +111,16 @@ export default function RentalsPage() {
               )}
               {tab === 'mine' && rental.status === 'picked_up' && (
                 <p className="card-meta">อย่าลืมคืนของภายในวันที่ {thaiDate(rental.end_date)}</p>
+              )}
+
+              {rental.my_review && (
+                <p className="card-meta my-review">
+                  คุณให้ <Stars value={rental.my_review.rating} />
+                  {rental.my_review.comment ? ` “${rental.my_review.comment}”` : ''}
+                </p>
+              )}
+              {rental.can_review && (
+                <ReviewForm rentalId={rental.id} name={party.name} onDone={reload} />
               )}
 
               {rental.actions.length > 0 && (
