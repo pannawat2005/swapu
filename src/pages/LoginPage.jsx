@@ -4,8 +4,8 @@ import api, { errorMessage } from '../api'
 import { useAuth } from '../auth/authContext'
 import { GoogleLogo, Mark } from '../components/Brand'
 
-const DEFAULT_DOMAIN = 'kmutnb.ac.th' // พิมพ์แค่รหัสนักศึกษา จะต่อท้ายให้
-const STUDENT_EMAIL = /^s\d{13}@kmutnb\.ac\.th$/
+const DEFAULT_DOMAIN = 'email.kmutnb.ac.th' // พิมพ์แค่รหัสนักศึกษา จะต่อท้ายให้
+const STUDENT_EMAIL = /^s\d{13}@(email\.)?kmutnb\.ac\.th$/ // ตรงกับ student_email_pattern ใน config/swapu.php
 const COOLDOWN = 60 // ตรงกับ RESEND_COOLDOWN_SECONDS ใน AuthController
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
