@@ -139,6 +139,40 @@ class AuthTest extends TestCase
         $this->postJson('/api/auth/google', ['credential' => 'not-a-token'])->assertStatus(401);
     }
 
+    // ---------- อีเมลทดสอบส่วนตัว (เฉพาะเครื่องพัฒนา) ----------
+
+    public function test_listed_test_email_can_log_in_in_local_env(): void
+    {
+        $this->app['env'] = 'local';
+        config(['swapu.test_emails' => ['me@gmail.com']]);
+
+        $this->postJson('/api/auth/request-otp', ['email' => ' Me@Gmail.com '])->assertOk();
+        $this->assertDatabaseHas('otp_codes', ['email' => 'me@gmail.com']);
+
+        $this->seedOtp('123456', ['email' => 'me@gmail.com']);
+        $this->postJson('/api/auth/verify-otp', ['email' => 'me@gmail.com', 'code' => '123456'])
+            ->assertOk()
+            ->assertJsonPath('user.email', 'me@gmail.com')
+            ->assertJsonPath('user.role', 'student'); // ไม่ได้สิทธิ์เพิ่ม
+    }
+
+    public function test_unlisted_gmail_is_still_rejected_in_local_env(): void
+    {
+        $this->app['env'] = 'local';
+        config(['swapu.test_emails' => ['me@gmail.com']]);
+
+        $this->postJson('/api/auth/request-otp', ['email' => 'other@gmail.com'])->assertUnprocessable();
+    }
+
+    public function test_test_emails_are_ignored_outside_local_env(): void
+    {
+        $this->app['env'] = 'production';
+        config(['swapu.test_emails' => ['me@gmail.com']]);
+
+        $this->postJson('/api/auth/request-otp', ['email' => 'me@gmail.com'])->assertUnprocessable();
+        $this->assertDatabaseCount('otp_codes', 0);
+    }
+
     private function seedOtp(string $code, array $overrides = []): void
     {
         OtpCode::create(array_merge([

@@ -123,6 +123,7 @@ class AuthController extends Controller
                 $user->email_verified_at = now();
             }
             $user->save();
+            $user->refresh(); // โหลดค่าเริ่มต้นจากฐานข้อมูล (role ฯลฯ) ให้ตรงกับที่ /me ตอบ
 
             $token = $user->createToken('web', ['*'], now()->addDays(self::TOKEN_DAYS))->plainTextToken;
 
@@ -173,6 +174,7 @@ class AuthController extends Controller
             $user->email_verified_at = now();
         }
         $user->save();
+        $user->refresh(); // โหลดค่าเริ่มต้นจากฐานข้อมูล (role ฯลฯ) ให้ตรงกับที่ /me ตอบ
 
         $token = $user->createToken('web', ['*'], now()->addDays(self::TOKEN_DAYS))->plainTextToken;
 
@@ -206,7 +208,13 @@ class AuthController extends Controller
 
     private function isStudentEmail(string $email): bool
     {
-        return (bool) preg_match(config('swapu.student_email_pattern'), $email);
+        if (preg_match(config('swapu.student_email_pattern'), $email)) {
+            return true;
+        }
+
+        // อีเมลทดสอบที่ตั้งใน TEST_EMAILS ใช้ได้เฉพาะเครื่องพัฒนา (APP_ENV=local)
+        return app()->environment('local')
+            && in_array($email, config('swapu.test_emails', []), true);
     }
 
     private function hashCode(string $code): string
