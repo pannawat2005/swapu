@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import api, { errorMessage } from '../api'
 import { Thumb } from '../components/ProductCard'
 import { useApi } from '../useApi'
-import { TYPE_LABEL, priceText } from '../utils'
+import { TYPE_LABEL, dateText, priceText } from '../utils'
 
 export default function MyProductsPage() {
   const { data, error, loading, reload } = useApi('/my/products?per_page=50')
@@ -30,6 +30,13 @@ export default function MyProductsPage() {
     run(product.id, () => api.delete(`/products/${product.id}`))
   }
 
+  // ต่ออายุอีก 30 วัน ใช้เครดิตตามอัตราปัจจุบัน
+  const renew = (product) => {
+    const cost = product.renew_cost ? `${product.renew_cost} เครดิต` : 'ฟรี'
+    if (!window.confirm(`ต่ออายุ "${product.title}" อีก 30 วัน ใช้ ${cost} ใช่ไหม`)) return
+    run(product.id, () => api.post(`/products/${product.id}/renew`))
+  }
+
   const products = data?.data || []
 
   return (
@@ -42,7 +49,12 @@ export default function MyProductsPage() {
         <Link to="/products/new" className="btn btn-primary">+ ลงขาย</Link>
       </div>
 
-      {(error || actionError) && <p className="notice notice-error" role="alert">{actionError || error}</p>}
+      {(error || actionError) && (
+        <p className="notice notice-error" role="alert">
+          {actionError || error}
+          {actionError.includes('เครดิต') && <> <Link to="/credits">ซื้อเครดิตเพิ่ม</Link></>}
+        </p>
+      )}
       {loading && !data && <p className="page-sub">กำลังโหลด…</p>}
 
       {data && products.length === 0 && (
@@ -65,6 +77,13 @@ export default function MyProductsPage() {
                 <span className={`badge badge-${product.type}`}>{TYPE_LABEL[product.type]}</span>{' '}
                 {priceText(product)}
               </p>
+              {product.status !== 'closed' && (
+                <p className={`expiry ${product.expired ? 'is-expired' : product.days_left <= 3 ? 'is-soon' : ''}`}>
+                  {product.expired
+                    ? 'หมดอายุแล้ว (ไม่แสดงในตลาด) ต่ออายุเพื่อแสดงอีกครั้ง'
+                    : `เหลือ ${product.days_left} วัน (หมดอายุ ${dateText(product.expires_at)})`}
+                </p>
+              )}
             </div>
             <div className="row-actions">
               <select
@@ -78,6 +97,16 @@ export default function MyProductsPage() {
                 <option value="pending">กำลังทำรายการ</option>
                 <option value="closed">{product.type === 'rent' ? 'ปล่อยเช่าแล้ว' : 'ขายแล้ว'}</option>
               </select>
+              {product.status !== 'closed' && (
+                <button
+                  type="button"
+                  className={`btn ${product.expired || product.days_left <= 7 ? 'btn-primary' : 'btn-outline'}`}
+                  disabled={busyId === product.id}
+                  onClick={() => renew(product)}
+                >
+                  ต่ออายุ ({product.renew_cost ? `${product.renew_cost} เครดิต` : 'ฟรี'})
+                </button>
+              )}
               <Link to={`/products/${product.id}/edit`} className="btn btn-outline">แก้ไข</Link>
               <button type="button" className="btn btn-danger" disabled={busyId === product.id} onClick={() => remove(product)}>
                 ลบ

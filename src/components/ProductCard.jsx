@@ -19,6 +19,7 @@ export default function ProductCard({ product, onWishlistChange }) {
         <div className="card-body">
           <div className="badges">
             <span className={`badge badge-${product.type}`}>{TYPE_LABEL[product.type]}</span>
+            {product.expired && <span className="badge badge-danger">หมดอายุ</span>}
             {product.status !== 'available' && (
               <span className="badge badge-muted">{statusLabel(product)}</span>
             )}

@@ -20,3 +20,11 @@ export function thaiDate(ymd) {
 
 export const dateText = (iso) =>
   new Date(iso).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' })
+
+// สถานะออเดอร์ซื้อเครดิต (หน้าเครดิต หน้าชำระเงิน และหน้าแอดมิน)
+export const ORDER_STATUS = {
+  pending: { label: 'รอชำระ / รอตรวจสอบ', badge: 'badge-rent' },
+  approved: { label: 'อนุมัติแล้ว', badge: 'badge-ok' },
+  rejected: { label: 'ไม่ผ่าน', badge: 'badge-danger' },
+  cancelled: { label: 'ยกเลิกแล้ว', badge: 'badge-muted' },
+}

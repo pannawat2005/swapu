@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/authContext'
 import { useApi } from '../useApi'
+import AnnouncementModal from './AnnouncementModal'
 import { Mark } from './Brand'
 import ThemeToggle from './ThemeToggle'
 
@@ -24,6 +25,9 @@ export default function Layout() {
   }, [])
   const pending = summary.data?.pending_requests || 0
   const openReports = summary.data?.open_reports || 0
+  const pendingOrders = summary.data?.pending_orders || 0
+  const adminTodo = openReports + pendingOrders
+  const credits = summary.data?.credits
   const unread = summary.data?.unread_messages || 0
 
   async function onLogout() {
@@ -55,9 +59,9 @@ export default function Layout() {
             {user.role === 'admin' && (
               <NavLink to="/admin">
                 จัดการระบบ
-                {openReports > 0 && (
-                  <span className="nav-badge" role="status" aria-label={`มีรายงานรอตรวจสอบ ${openReports} เรื่อง`}>
-                    {openReports}
+                {adminTodo > 0 && (
+                  <span className="nav-badge" role="status" aria-label={`มีงานรอดำเนินการ ${adminTodo} เรื่อง (รายงาน ${openReports}, ออเดอร์ ${pendingOrders})`}>
+                    {adminTodo}
                   </span>
                 )}
               </NavLink>
@@ -74,6 +78,12 @@ export default function Layout() {
 
           <div className="nav-user">
             <ThemeToggle />
+            {user.role !== 'admin' && credits !== undefined && (
+              <Link to="/credits" className="credit-chip" title="เครดิตลงประกาศคงเหลือ (กดเพื่อดูประวัติ/ซื้อเพิ่ม)" aria-label={`เครดิตคงเหลือ ${credits}`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v10M9.2 9.6c.5-.9 1.5-1.4 2.8-1.4 1.6 0 2.8.8 2.8 2s-1.1 1.7-2.8 2c-1.7.3-2.9.9-2.9 2.1s1.3 2.1 3 2.1c1.2 0 2.3-.5 2.9-1.4" /></svg>
+                {credits}
+              </Link>
+            )}
             <Link to="/products/new" className="btn btn-primary">+ ลงขาย</Link>
             <Link to="/profile" className="nav-name" title={`${user.email} (แก้โปรไฟล์)`}>{user.name}</Link>
             {user.role === 'admin' && <span className="admin-badge">แอดมิน</span>}
@@ -85,6 +95,8 @@ export default function Layout() {
       <main className="page">
         <Outlet />
       </main>
+
+      <AnnouncementModal />
     </div>
   )
 }

@@ -8,6 +8,16 @@ const MAX_IMAGES = 5
 const MAX_BYTES = 5 * 1024 * 1024
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
+// ค่าที่หน่วงไว้ (ใช้กับช่องราคา เพื่อไม่ถามเซิร์ฟเวอร์ทุกตัวอักษรที่พิมพ์)
+function useDebounced(value, ms = 400) {
+  const [debounced, setDebounced] = useState(value)
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), ms)
+    return () => clearTimeout(timer)
+  }, [value, ms])
+  return debounced
+}
+
 export default function ProductFormPage() {
   const { id } = useParams()
   const categories = useApi('/categories')
@@ -48,6 +58,16 @@ function ProductForm({ categories, product }) {
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState(location.state?.notice || '')
   const [busy, setBusy] = useState(false)
+  const [shortage, setShortage] = useState(null) // { required, balance } เมื่อเครดิตไม่พอ
+
+  // ลงประกาศแบบนี้ใช้กี่เครดิต (เซิร์ฟเวอร์คำนวณตามตารางอัตราปัจจุบัน)
+  const quoteQuery = new URLSearchParams({
+    type: form.type,
+    ...(form.type === 'sale' ? { price: form.price || 0 } : { rent_price_per_day: form.rent_price_per_day || 0, deposit: form.deposit || 0 }),
+  }).toString()
+  const quote = useApi(`/pricing/quote?${useDebounced(quoteQuery)}`, { keepPrevious: true })
+  const cost = quote.data?.credits
+  const balance = quote.data?.balance
 
   const keptImages = (product?.images || []).filter((image) => !removeIds.includes(image.id))
   const slotsLeft = MAX_IMAGES - keptImages.length - files.length
@@ -117,6 +137,12 @@ function ProductForm({ categories, product }) {
         : await api.post('/products', body)
       saved = res.data.data
     } catch (err) {
+      if (err.response?.status === 402) {
+        setShortage({ required: err.response.data.required, balance: err.response.data.balance })
+        setMessage(err.response.data.message)
+        setBusy(false)
+        return
+      }
       const fields = fieldErrors(err)
       setErrors(fields)
       if (Object.keys(fields).length === 0) setMessage(errorMessage(err))
@@ -227,6 +253,19 @@ function ProductForm({ categories, product }) {
           </div>
           {errors.images && <p className="msg error">{errors.images}</p>}
         </div>
+
+        {!editing && cost !== undefined && (
+          <p className={`cost-box ${balance !== undefined && cost > balance ? 'cost-short' : ''}`} role="status">
+            {cost === 0 ? 'ลงประกาศนี้ฟรี (ผู้ดูแลระบบ)' : <>ลงประกาศนี้ใช้ <strong>{cost} เครดิต</strong> (คุณมี {balance} เครดิต) ประกาศมีอายุ 30 วัน</>}
+            {balance !== undefined && cost > balance && <> · เครดิตไม่พอ <Link to="/credits">ซื้อเครดิตเพิ่ม</Link></>}
+          </p>
+        )}
+        {editing && <p className="card-meta">ถ้าแก้ราคาจนมูลค่าสูงขึ้นถึงอัตราเครดิตที่แพงกว่า จะเก็บส่วนต่างของเครดิตเพิ่ม (แก้ให้ถูกลงไม่คืนเครดิต)</p>}
+        {shortage && (
+          <p className="notice notice-error" role="alert">
+            เครดิตไม่พอ (ต้องใช้ {shortage.required} คุณมี {shortage.balance}) <Link to="/credits">ซื้อเครดิตเพิ่ม</Link>
+          </p>
+        )}
 
         <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
           {busy ? 'กำลังบันทึก…' : editing ? 'บันทึกการแก้ไข' : 'ลงประกาศ'}

@@ -55,6 +55,21 @@ function ProductDetail({ id }) {
     }
   }
 
+  async function renew() {
+    const cost = product.renew_cost ? `${product.renew_cost} เครดิต` : 'ฟรี'
+    if (!window.confirm(`ต่ออายุประกาศนี้อีก 30 วัน ใช้ ${cost} ใช่ไหม`)) return
+    setBusy(true)
+    setActionError('')
+    try {
+      await api.post(`/products/${id}/renew`)
+      reload()
+    } catch (err) {
+      setActionError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function remove() {
     if (!window.confirm('ต้องการลบประกาศนี้ใช่ไหม')) return
     setBusy(true)
@@ -135,6 +150,12 @@ function ProductDetail({ id }) {
             </div>
           </dl>
 
+          {product.expired && (
+            <p className="notice notice-error" role="status">
+              ประกาศนี้หมดอายุแล้ว
+              {canManage ? ' (ไม่แสดงในตลาดจนกว่าจะต่ออายุ)' : ' ติดต่อ/จองไม่ได้'}
+            </p>
+          )}
           {product.deal && <DealBox product={product} deal={product.deal} onDone={reload} />}
 
           {canManage ? (
@@ -154,6 +175,11 @@ function ProductDetail({ id }) {
               </select>
               {actionError && <p className="msg error" role="alert">{actionError}</p>}
               <div className="manage-actions">
+                {product.status !== 'closed' && (
+                  <button type="button" className={`btn ${product.expired ? 'btn-primary' : 'btn-outline'}`} disabled={busy} onClick={renew}>
+                    ต่ออายุ ({product.renew_cost ? `${product.renew_cost} เครดิต` : 'ฟรี'})
+                  </button>
+                )}
                 <Link to={`/products/${id}/edit`} className="btn btn-outline">แก้ไข</Link>
                 <button type="button" className="btn btn-danger" disabled={busy} onClick={remove}>
                   ลบประกาศ
@@ -162,8 +188,8 @@ function ProductDetail({ id }) {
             </div>
           ) : (
             <>
-              {isRent && product.status !== 'closed' && <RentalBooking product={product} />}
-              {product.status !== 'closed' && <StartChat productId={product.id} />}
+              {isRent && product.status !== 'closed' && !product.expired && <RentalBooking product={product} />}
+              {product.status !== 'closed' && !product.expired && <StartChat productId={product.id} />}
               <ContactBox owner={product.owner} />
               <ReportButton targetType="product" targetId={product.id} label="รายงานประกาศนี้" />
             </>

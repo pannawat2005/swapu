@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import api, { errorMessage } from '../../api'
+import api, { errorMessage, fieldErrors } from '../../api'
 import { useApi } from '../../useApi'
 import { dateText } from '../../utils'
 
@@ -10,6 +10,22 @@ export default function AdminUsers() {
   const { data, error, loading, reload } = useApi(`/admin/users?${params.toString()}`)
   const [busyId, setBusyId] = useState(null)
   const [actionError, setActionError] = useState('')
+  const [adjusting, setAdjusting] = useState(null) // { id, amount, note } ผู้ใช้ที่กำลังปรับเครดิต
+
+  async function saveCredits(e) {
+    e.preventDefault()
+    setBusyId(adjusting.id)
+    setActionError('')
+    try {
+      await api.post(`/admin/users/${adjusting.id}/credits`, { amount: Number(adjusting.amount), note: adjusting.note })
+      setAdjusting(null)
+      reload()
+    } catch (err) {
+      setActionError(Object.values(fieldErrors(err))[0] || errorMessage(err))
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   function update(changes) {
     const next = new URLSearchParams(params)
@@ -59,7 +75,7 @@ export default function AdminUsers() {
           <div className="table-wrap">
             <table className="table">
               <thead>
-                <tr><th>ชื่อ</th><th>อีเมล</th><th>ประกาศ</th><th>เช่า</th><th>สมัครเมื่อ</th><th>สถานะ</th><th><span className="sr-only">จัดการ</span></th></tr>
+                <tr><th>ชื่อ</th><th>อีเมล</th><th>ประกาศ</th><th>เช่า</th><th>เครดิต</th><th>สมัครเมื่อ</th><th>สถานะ</th><th><span className="sr-only">จัดการ</span></th></tr>
               </thead>
               <tbody>
                 {users.map((user) => (
@@ -68,6 +84,7 @@ export default function AdminUsers() {
                     <td data-label="อีเมล" className="cell-email">{user.email}</td>
                     <td data-label="ประกาศ">{user.products_count}</td>
                     <td data-label="เช่า">{user.rentals_count}</td>
+                    <td data-label="เครดิต">{user.role === 'admin' ? '—' : user.credits}</td>
                     <td data-label="สมัครเมื่อ">{dateText(user.created_at)}</td>
                     <td data-label="สถานะ">
                       {user.role === 'admin' && <span className="badge badge-rent">แอดมิน</span>}{' '}
@@ -76,6 +93,9 @@ export default function AdminUsers() {
                         : <span className="badge badge-ok">ปกติ</span>}
                     </td>
                     <td className="cell-actions">
+                      {user.role !== 'admin' && (
+                        <button type="button" className="btn btn-outline" onClick={() => setAdjusting({ id: user.id, amount: '', note: '' })}>เครดิต</button>
+                      )}{' '}
                       {user.role !== 'admin' && (
                         <button
                           type="button"
@@ -89,6 +109,19 @@ export default function AdminUsers() {
                     </td>
                   </tr>
                 ))}
+                {adjusting && (
+                  <tr className="credit-adjust-row">
+                    <td colSpan={8}>
+                      <form className="inline-form" onSubmit={saveCredits} noValidate>
+                        <strong>ปรับเครดิตให้ {users.find((u) => u.id === adjusting.id)?.name}</strong>
+                        <input className="field field-sm" type="number" aria-label="จำนวนเครดิต (ติดลบ = หัก)" placeholder="+20 หรือ -5" value={adjusting.amount} onChange={(e) => setAdjusting({ ...adjusting, amount: e.target.value })} />
+                        <input className="field" aria-label="เหตุผล" maxLength={200} placeholder="เหตุผล (บันทึกในประวัติ)" value={adjusting.note} onChange={(e) => setAdjusting({ ...adjusting, note: e.target.value })} />
+                        <button className="btn btn-primary" type="submit" disabled={busyId === adjusting.id}>บันทึก</button>
+                        <button className="btn btn-outline" type="button" onClick={() => setAdjusting(null)}>ยกเลิก</button>
+                      </form>
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

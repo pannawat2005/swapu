@@ -66,6 +66,15 @@ export default function AdminDashboard() {
         ))}
       </Group>
 
+      <Group title="รายได้จากเครดิต">
+        <Stat value={data.revenue.total} label="รายได้รวม (บาท)" tone="new" />
+        <Stat value={data.revenue.last_30d} label="รายได้ 30 วัน (บาท)" />
+        <Stat value={data.revenue.orders_pending} label="ออเดอร์รอตรวจสลิป" tone={data.revenue.orders_pending > 0 ? 'warn' : ''} />
+        <Stat value={data.revenue.orders_approved} label="ออเดอร์ที่อนุมัติแล้ว" />
+        <Stat value={data.revenue.credits_sold} label="เครดิตที่ขายได้" />
+        <Stat value={data.revenue.credits_used} label="เครดิตที่ถูกใช้ลงประกาศ" />
+      </Group>
+
       <Group title="รายงานและรีวิว">
         <Stat value={data.reports.open} label="รายงานรอตรวจสอบ" tone={data.reports.open > 0 ? 'warn' : ''} />
         <Stat value={data.reports.total} label="รายงานทั้งหมด" />
