@@ -59,6 +59,12 @@ class User extends Authenticatable
         return $this->hasMany(Product::class);
     }
 
+    /** รายการเช่าที่ผู้ใช้นี้ไปเช่าเอง (ในฐานะผู้เช่า) */
+    public function rentals(): HasMany
+    {
+        return $this->hasMany(Rental::class, 'renter_id');
+    }
+
     /** สินค้าที่บันทึกไว้ (Wishlist) */
     public function wishlist(): BelongsToMany
     {

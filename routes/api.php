@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
@@ -7,6 +8,7 @@ use App\Http\Controllers\ProductImageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RentalController;
 use App\Http\Controllers\WishlistController;
+use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureNotSuspended;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +33,23 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
     Route::post('auth/logout', [AuthController::class, 'logout']);
 
     Route::get('categories', [CategoryController::class, 'index']);
+
+    // เฉพาะแอดมิน (EnsureAdmin ตรวจที่เซิร์ฟเวอร์)
+    Route::prefix('admin')->middleware([EnsureAdmin::class, 'throttle:120,1'])->group(function () {
+        Route::get('stats', Admin\DashboardController::class);
+
+        Route::get('users', [Admin\UserController::class, 'index']);
+        Route::post('users/{user}/suspend', [Admin\UserController::class, 'suspend']);
+        Route::post('users/{user}/unsuspend', [Admin\UserController::class, 'unsuspend']);
+
+        Route::get('products', [Admin\ProductController::class, 'index']);
+        Route::post('products/{id}/restore', [Admin\ProductController::class, 'restore'])->whereNumber('id');
+
+        Route::get('categories', [Admin\CategoryController::class, 'index']);
+        Route::post('categories', [Admin\CategoryController::class, 'store']);
+        Route::put('categories/{category}', [Admin\CategoryController::class, 'update']);
+        Route::delete('categories/{category}', [Admin\CategoryController::class, 'destroy']);
+    });
 
     Route::get('my/products', [ProductController::class, 'mine']);
     Route::get('products', [ProductController::class, 'index']);
