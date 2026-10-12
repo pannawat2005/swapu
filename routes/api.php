@@ -1,0 +1,41 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductImageController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/ping', function () {
+    return response()->json([
+        'ok' => true,
+        'app' => config('app.name'),
+    ]);
+});
+
+Route::prefix('auth')->group(function () {
+    Route::post('request-otp', [AuthController::class, 'requestOtp'])->middleware('throttle:5,1');
+    Route::post('verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1');
+    Route::post('google', [AuthController::class, 'google'])->middleware('throttle:10,1');
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('me', [AuthController::class, 'me']);
+    Route::post('auth/logout', [AuthController::class, 'logout']);
+
+    Route::get('categories', [CategoryController::class, 'index']);
+
+    Route::get('my/products', [ProductController::class, 'mine']);
+    Route::get('products', [ProductController::class, 'index']);
+    Route::get('products/{product}', [ProductController::class, 'show']);
+
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::post('products', [ProductController::class, 'store']);
+        Route::match(['put', 'patch'], 'products/{product}', [ProductController::class, 'update']);
+        Route::delete('products/{product}', [ProductController::class, 'destroy']);
+
+        Route::post('products/{product}/images', [ProductImageController::class, 'store']);
+        Route::delete('products/{product}/images/{image}', [ProductImageController::class, 'destroy'])
+            ->scopeBindings();
+    });
+});
