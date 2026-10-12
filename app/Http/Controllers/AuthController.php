@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\OtpCode;
 use App\Models\User;
+use App\Support\StudentEmail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,7 @@ class AuthController extends Controller
     private const RESEND_COOLDOWN_SECONDS = 60;
     private const MAX_PER_HOUR = 5;
     private const TOKEN_DAYS = 30;
+    public const SUSPENDED_MESSAGE = 'บัญชีของคุณถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ';
 
     public function requestOtp(Request $request): JsonResponse
     {
@@ -108,6 +110,9 @@ class AuthController extends Controller
             $otp->update(['used_at' => now()]);
 
             $user = User::where('email', $email)->first();
+            if ($user?->isSuspended()) {
+                return response()->json(['message' => self::SUSPENDED_MESSAGE, 'code' => 'suspended'], 403);
+            }
             if (! $user) {
                 $user = new User();
                 $user->name = Str::before($email, '@');
@@ -155,6 +160,9 @@ class AuthController extends Controller
         }
 
         $user = User::where('email', $email)->first();
+        if ($user?->isSuspended()) {
+            return response()->json(['message' => self::SUSPENDED_MESSAGE, 'code' => 'suspended'], 403);
+        }
         if (! $user) {
             $user = new User();
             $user->name = $payload['name'] ?? Str::before($email, '@');
@@ -191,15 +199,9 @@ class AuthController extends Controller
         return Str::lower(trim($email));
     }
 
-    /**
-     * นักศึกษาคนเดียวกันอาจใช้ s…@kmutnb.ac.th หรือ s…@email.kmutnb.ac.th
-     * เก็บเป็นโดเมน email.kmutnb.ac.th เสมอ เพื่อไม่ให้เกิดสองบัญชี (ส่ง OTP ไปที่อีเมลที่ผู้ใช้กรอกจริง)
-     */
     private function canonicalEmail(string $email): string
     {
-        return Str::endsWith($email, '@kmutnb.ac.th')
-            ? Str::beforeLast($email, '@') . '@email.kmutnb.ac.th'
-            : $email;
+        return StudentEmail::canonical($email);
     }
 
     private function isStudentEmail(string $email): bool

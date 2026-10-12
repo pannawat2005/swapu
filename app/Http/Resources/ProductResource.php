@@ -33,6 +33,11 @@ class ProductResource extends JsonResource
                 'id' => $image->id,
                 'url' => Storage::disk('public')->url($image->path),
             ])),
+            // มีเฉพาะเมื่อโหลดมาด้วย withExists/loadExists (ผู้ใช้คนนี้บันทึกสินค้านี้ไว้ไหม)
+            'wishlisted' => $this->when(
+                array_key_exists('wishlisted', $this->resource->getAttributes()),
+                fn () => (bool) $this->wishlisted,
+            ),
             'created_at' => $this->created_at,
         ];
     }

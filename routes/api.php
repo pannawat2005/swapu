@@ -4,7 +4,10 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImageController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RentalController;
+use App\Http\Controllers\WishlistController;
+use App\Http\Middleware\EnsureNotSuspended;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/ping', function () {
@@ -20,8 +23,11 @@ Route::prefix('auth')->group(function () {
     Route::post('google', [AuthController::class, 'google'])->middleware('throttle:10,1');
 });
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function () {
     Route::get('me', [AuthController::class, 'me']);
+    Route::patch('me', [ProfileController::class, 'update']);
+    Route::get('my/summary', [ProfileController::class, 'summary']);
+    Route::get('my/wishlist', [WishlistController::class, 'index']);
     Route::post('auth/logout', [AuthController::class, 'logout']);
 
     Route::get('categories', [CategoryController::class, 'index']);
@@ -36,6 +42,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('rentals/{rental}', [RentalController::class, 'show']);
 
     Route::middleware('throttle:60,1')->group(function () {
+        Route::put('products/{product}/wishlist', [WishlistController::class, 'store']);
+        Route::delete('products/{product}/wishlist', [WishlistController::class, 'destroy']);
+
         Route::post('products/{product}/rentals/quote', [RentalController::class, 'quote']);
         Route::post('products/{product}/rentals', [RentalController::class, 'store']);
         Route::post('rentals/{rental}/{action}', [RentalController::class, 'act'])

@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
 use App\Http\Requests\ProductRequest;
+use App\Http\Resources\ProductDetailResource;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -19,7 +21,11 @@ class ProductController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        return $this->listing($request, Product::query());
+        // สินค้าของบัญชีที่ถูกระงับไม่แสดงในตลาด
+        return $this->listing(
+            $request,
+            Product::query()->whereHas('owner', fn ($q) => $q->whereNull('suspended_at')),
+        );
     }
 
     // ประกาศของฉัน (ทุกสถานะ)
@@ -28,9 +34,12 @@ class ProductController extends Controller
         return $this->listing($request, $request->user()->products()->getQuery(), defaultStatus: false);
     }
 
-    public function show(Product $product): ProductResource
+    public function show(Request $request, Product $product): ProductDetailResource
     {
-        return new ProductResource($product->load(self::RELATIONS));
+        // ต้องโหลด contact ของเจ้าของ (ProductDetailResource ตัดสินเองว่าให้ใครเห็น)
+        $product->load(['category:id,name,slug', 'owner:id,name,contact', 'images']);
+
+        return new ProductDetailResource($this->withWishlisted($product, $request->user()));
     }
 
     public function store(ProductRequest $request): JsonResponse
@@ -40,7 +49,9 @@ class ProductController extends Controller
         $product->user_id = $request->user()->id; // ห้ามรับจาก request
         $product->save();
 
-        return (new ProductResource($product->load(self::RELATIONS)))
+        $product->load(self::RELATIONS);
+
+        return (new ProductResource($this->withWishlisted($product, $request->user())))
             ->response()
             ->setStatusCode(201);
     }
@@ -52,7 +63,9 @@ class ProductController extends Controller
         $type = ProductType::tryFrom($request->input('type', '')) ?? $product->type;
         $product->update($this->normalized($request->validated(), $type));
 
-        return new ProductResource($product->load(self::RELATIONS));
+        $product->load(self::RELATIONS);
+
+        return new ProductResource($this->withWishlisted($product, $request->user()));
     }
 
     public function destroy(Product $product): JsonResponse
@@ -76,9 +89,11 @@ class ProductController extends Controller
         ]);
 
         $status = $filters['status'] ?? ($defaultStatus ? ProductStatus::Available->value : null);
+        $userId = $request->user()->id;
 
         $products = $query
             ->with(self::RELATIONS)
+            ->withExists(['wishlistedBy as wishlisted' => fn ($q) => $q->whereKey($userId)])
             ->when(! empty($filters['q']), function ($q) use ($filters) {
                 // escape ด้วย ! (ใช้ได้ทั้ง MySQL และ SQLite) เพื่อให้ % และ _ ที่ผู้ใช้พิมพ์เป็นตัวอักษรธรรมดา
                 $term = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']) . '%';
@@ -98,6 +113,11 @@ class ProductController extends Controller
             ->withQueryString();
 
         return ProductResource::collection($products);
+    }
+
+    private function withWishlisted(Product $product, User $user): Product
+    {
+        return $product->loadExists(['wishlistedBy as wishlisted' => fn ($q) => $q->whereKey($user->id)]);
     }
 
     /** ล้างฟิลด์ราคาของอีกประเภทออก เพื่อไม่ให้ประกาศ "ขาย" มีค่าเช่าค้างอยู่ และกลับกัน */
