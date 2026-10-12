@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { TYPE_LABEL, priceText, statusLabel } from '../utils'
+import WishlistButton from './WishlistButton'
 
 export function Thumb({ product, className = 'thumb' }) {
   const image = product.images?.[0]
@@ -10,24 +11,32 @@ export function Thumb({ product, className = 'thumb' }) {
   )
 }
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, onWishlistChange }) {
   return (
-    <Link to={`/products/${product.id}`} className="card">
-      <Thumb product={product} />
-      <div className="card-body">
-        <div className="badges">
-          <span className={`badge badge-${product.type}`}>{TYPE_LABEL[product.type]}</span>
-          {product.status !== 'available' && (
-            <span className="badge badge-muted">{statusLabel(product)}</span>
+    <div className="card-wrap">
+      <Link to={`/products/${product.id}`} className="card">
+        <Thumb product={product} />
+        <div className="card-body">
+          <div className="badges">
+            <span className={`badge badge-${product.type}`}>{TYPE_LABEL[product.type]}</span>
+            {product.status !== 'available' && (
+              <span className="badge badge-muted">{statusLabel(product)}</span>
+            )}
+          </div>
+          <h3 className="card-title">{product.title}</h3>
+          <p className="price">{priceText(product)}</p>
+          {product.type === 'rent' && product.deposit > 0 && (
+            <p className="card-meta">มัดจำ ฿{product.deposit.toLocaleString('th-TH')}</p>
           )}
+          <p className="card-meta">{product.category?.name}</p>
         </div>
-        <h3 className="card-title">{product.title}</h3>
-        <p className="price">{priceText(product)}</p>
-        {product.type === 'rent' && product.deposit > 0 && (
-          <p className="card-meta">มัดจำ ฿{product.deposit.toLocaleString('th-TH')}</p>
-        )}
-        <p className="card-meta">{product.category?.name}</p>
-      </div>
-    </Link>
+      </Link>
+      <WishlistButton
+        className="heart-card"
+        productId={product.id}
+        initial={product.wishlisted}
+        onChange={onWishlistChange}
+      />
+    </div>
   )
 }

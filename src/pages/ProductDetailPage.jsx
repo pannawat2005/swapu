@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import api, { errorMessage } from '../api'
 import { useAuth } from '../auth/authContext'
 import RentalBooking from '../components/RentalBooking'
+import WishlistButton from '../components/WishlistButton'
 import { useApi } from '../useApi'
 import { TYPE_LABEL, baht, dateText, priceText, statusLabel } from '../utils'
 
@@ -103,7 +104,12 @@ function ProductDetail({ id }) {
             <span className="badge badge-line">{product.category?.name}</span>
           </div>
 
-          <h1 className="page-title">{product.title}</h1>
+          <div className="title-row">
+            <h1 className="page-title">{product.title}</h1>
+            {user.id !== product.owner.id && (
+              <WishlistButton productId={product.id} initial={product.wishlisted} withLabel />
+            )}
+          </div>
           <p className="price price-lg">{priceText(product)}</p>
           {isRent && (
             <p className="deposit">เงินมัดจำ {baht(product.deposit)} (ผู้ให้เช่ากำหนด)</p>
@@ -145,18 +151,36 @@ function ProductDetail({ id }) {
                 </button>
               </div>
             </div>
-          ) : isRent && product.status !== 'closed' ? (
-            <RentalBooking product={product} />
           ) : (
-            <div className="manage">
-              <button type="button" className="btn btn-primary btn-block" disabled>
-                แชทกับผู้ลงประกาศ (เร็วๆ นี้)
-              </button>
-              <p className="card-meta">ระบบแชทกำลังพัฒนา</p>
-            </div>
+            <>
+              {isRent && product.status !== 'closed' && <RentalBooking product={product} />}
+              <ContactBox owner={product.owner} />
+            </>
           )}
         </section>
       </div>
     </>
+  )
+}
+
+function ContactBox({ owner }) {
+  return (
+    <div className="manage contact-box">
+      <p className="manage-title">ช่องทางติดต่อ</p>
+      {owner.contact ? (
+        <>
+          <p className="contact-value">{owner.contact}</p>
+          <p className="card-meta">ติดต่อ {owner.name} เพื่อนัดรับของและตกลงรายละเอียด</p>
+        </>
+      ) : owner.contact_locked ? (
+        <p className="card-meta">
+          ช่องทางติดต่อของเจ้าของจะแสดงเมื่อเจ้าของรับคำขอเช่าของคุณ
+        </p>
+      ) : (
+        <p className="card-meta">
+          {owner.name} ยังไม่ได้ระบุช่องทางติดต่อ (ระบบแชทกำลังพัฒนา)
+        </p>
+      )}
+    </div>
   )
 }

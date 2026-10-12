@@ -75,9 +75,8 @@ export default function RentalsPage() {
       <ul className="rows">
         {rentals.map((rental) => {
           const status = STATUS[rental.status]
-          const other = tab === 'mine'
-            ? `เจ้าของ: ${rental.owner.name}`
-            : `ผู้เช่า: ${rental.renter.name}`
+          const party = tab === 'mine' ? rental.owner : rental.renter
+          const other = `${tab === 'mine' ? 'เจ้าของ' : 'ผู้เช่า'}: ${party.name}`
           return (
             <li key={rental.id} className="rental">
               <div className="rental-top">
@@ -93,6 +92,7 @@ export default function RentalsPage() {
                     <Link to={`/products/${rental.product.id}`} className="row-title">{rental.product.title}</Link>
                   )}
                   <p className="card-meta">{other}</p>
+                  {party.contact && <p className="contact-line">ติดต่อ: {party.contact}</p>}
                 </div>
                 <span className={`badge ${status.badge}`}>{status.label}</span>
               </div>

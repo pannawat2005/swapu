@@ -6,6 +6,8 @@ import MyProductsPage from './pages/MyProductsPage'
 import ProductDetailPage from './pages/ProductDetailPage'
 import ProductFormPage from './pages/ProductFormPage'
 import ProductsPage from './pages/ProductsPage'
+import ProfilePage from './pages/ProfilePage'
+import WishlistPage from './pages/WishlistPage'
 import RentalsPage from './pages/RentalsPage'
 
 export default function App() {
@@ -21,6 +23,8 @@ export default function App() {
           <Route path="products/:id/edit" element={<ProductFormPage />} />
           <Route path="my-products" element={<MyProductsPage />} />
           <Route path="rentals" element={<RentalsPage />} />
+          <Route path="wishlist" element={<WishlistPage />} />
+          <Route path="profile" element={<ProfilePage />} />
         </Route>
       </Route>
 

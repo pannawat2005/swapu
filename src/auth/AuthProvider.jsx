@@ -33,7 +33,13 @@ export default function AuthProvider({ children }) {
     setUser(null)
   }, [])
 
-  const value = useMemo(() => ({ user, loading, login, logout }), [user, loading, login, logout])
+  // แก้โปรไฟล์แล้วอัปเดตชื่อบนเมนูทันที
+  const updateUser = useCallback((nextUser) => setUser(nextUser), [])
+
+  const value = useMemo(
+    () => ({ user, loading, login, logout, updateUser }),
+    [user, loading, login, logout, updateUser],
+  )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

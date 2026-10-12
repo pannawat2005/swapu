@@ -19,6 +19,11 @@ api.interceptors.response.use(
   (res) => res,
   (err) => {
     const url = err.config?.url || ''
+    // บัญชีถูกระงับระหว่างใช้งาน: ออกจากระบบแล้วบอกเหตุผลที่หน้าล็อกอิน
+    if (err.response?.status === 403 && err.response.data?.code === 'suspended' && localStorage.getItem(TOKEN_KEY)) {
+      localStorage.removeItem(TOKEN_KEY)
+      window.location.assign('/login?suspended=1')
+    }
     if (err.response?.status === 401 && localStorage.getItem(TOKEN_KEY) && !url.startsWith('/auth/')) {
       localStorage.removeItem(TOKEN_KEY)
       window.location.assign('/login')

@@ -1,10 +1,27 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/authContext'
+import { useApi } from '../useApi'
 import { Mark } from './Brand'
+
+const POLL_MS = 60000
 
 export default function Layout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+
+  // ตัวเลขคำขอเช่าที่รอตอบรับ: เปลี่ยนหน้าทีไรดึงใหม่ (at= ทำให้ url เปลี่ยน) และดึงซ้ำทุก 1 นาที
+  const summary = useApi(`/my/summary?at=${encodeURIComponent(location.pathname)}`, { keepPrevious: true })
+  const reloadRef = useRef(summary.reload)
+  useEffect(() => {
+    reloadRef.current = summary.reload
+  })
+  useEffect(() => {
+    const timer = setInterval(() => reloadRef.current(), POLL_MS)
+    return () => clearInterval(timer)
+  }, [])
+  const pending = summary.data?.pending_requests || 0
 
   async function onLogout() {
     await logout()
@@ -23,12 +40,20 @@ export default function Layout() {
           <nav className="nav-links" aria-label="เมนูหลัก">
             <NavLink to="/" end>ตลาด</NavLink>
             <NavLink to="/my-products">ประกาศของฉัน</NavLink>
-            <NavLink to="/rentals">การเช่า</NavLink>
+            <NavLink to="/wishlist">ที่บันทึกไว้</NavLink>
+            <NavLink to="/rentals">
+              การเช่า
+              {pending > 0 && (
+                <span className="nav-badge" role="status" aria-label={`มีคำขอเช่ารอตอบรับ ${pending} รายการ`}>
+                  {pending}
+                </span>
+              )}
+            </NavLink>
           </nav>
 
           <div className="nav-user">
             <Link to="/products/new" className="btn btn-primary">+ ลงขาย</Link>
-            <span className="nav-name" title={user.email}>{user.name}</span>
+            <Link to="/profile" className="nav-name" title={`${user.email} (แก้โปรไฟล์)`}>{user.name}</Link>
             <button type="button" className="btn btn-ghost" onClick={onLogout}>ออกจากระบบ</button>
           </div>
         </div>

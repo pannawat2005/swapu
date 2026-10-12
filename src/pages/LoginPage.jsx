@@ -22,7 +22,11 @@ export default function LoginPage() {
   const [input, setInput] = useState('')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
-  const [msg, setMsg] = useState({ text: '', kind: '' })
+  const [msg, setMsg] = useState(() =>
+    new URLSearchParams(location.search).has('suspended')
+      ? { text: 'บัญชีของคุณถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ', kind: 'error' }
+      : { text: '', kind: '' },
+  )
   const [busy, setBusy] = useState(false)
   const [left, setLeft] = useState(0)
   const codeRef = useRef(null)

@@ -171,6 +171,7 @@
 .facts dd { margin: 0; font-weight: 500; }
 .manage { padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 16px; display: flex; flex-direction: column; gap: 8px; }
 .manage-title { font-weight: 700; margin: 0 0 4px; }
+.info .manage + .manage { margin-top: 14px; }
 .manage-actions { display: flex; gap: 10px; margin-top: 6px; }
 
 /* ---------- ฟอร์มลงขาย ---------- */
@@ -263,6 +264,29 @@ textarea.field { resize: vertical; min-height: 110px; }
 .rental-facts dt { font-size: 0.76rem; color: var(--muted); }
 .rental-facts dd { margin: 0; }
 .rental-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+
+/* ---------- หัวใจ / ช่องทางติดต่อ / ป้ายแจ้งเตือน ---------- */
+.card-wrap { position: relative; display: flex; }
+.card-wrap .card { flex: 1; min-width: 0; }
+.heart { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px; font: inherit; font-size: 0.85rem; font-weight: 500; padding: 6px 12px; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+.heart svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.heart:hover { border-color: #e0506a; color: #c62840; }
+.heart.is-on { background: #fdecef; border-color: #f2c4cb; color: #c62840; }
+.heart.is-on svg { fill: #e0506a; stroke: #c62840; }
+.heart:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.heart-card { position: absolute; top: 10px; right: 10px; padding: 7px; box-shadow: 0 2px 8px rgba(31, 33, 64, 0.18); }
+.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.title-row .heart { flex: none; margin-top: 2px; }
+
+.contact-box { background: #fff; }
+.contact-value { margin: 0; padding: 10px 14px; background: var(--primary-soft); border-radius: 12px; font-weight: 700; color: var(--primary-hover); word-break: break-word; }
+.contact-line { margin: 2px 0 0; font-size: 0.88rem; font-weight: 500; color: var(--primary-hover); word-break: break-word; }
+.hint { margin-top: 8px; line-height: 1.7; }
+
+.nav-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #e0506a; color: #fff; font-size: 0.75rem; font-weight: 700; line-height: 1; }
+a.nav-name { text-decoration: none; }
+a.nav-name:hover { color: var(--primary); text-decoration: underline; }
 
 /* ---------- มือถือ ---------- */
 @media (max-width: 860px) {
