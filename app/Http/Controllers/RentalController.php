@@ -184,5 +184,8 @@ class RentalController extends Controller
         if ($product->status === ProductStatus::Closed) {
             throw ValidationException::withMessages(['start_date' => 'ประกาศนี้ปิดรับการเช่าแล้ว']);
         }
+        if ($product->isExpired()) {
+            throw ValidationException::withMessages(['start_date' => 'ประกาศนี้หมดอายุแล้ว']);
+        }
     }
 }

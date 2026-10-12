@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\CreditController;
+use App\Http\Controllers\PricingController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ConversationController;
@@ -53,6 +56,24 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
 
         Route::get('conversations/{conversation}', [Admin\ConversationController::class, 'show']);
 
+        // เครดิต: ออเดอร์ที่รอตรวจสลิป แพ็กเกจ อัตราต่อประกาศ และแจก/หักเครดิตด้วยมือ
+        Route::get('credit-orders', [Admin\CreditOrderController::class, 'index']);
+        Route::post('credit-orders/{order}/approve', [Admin\CreditOrderController::class, 'approve']);
+        Route::post('credit-orders/{order}/reject', [Admin\CreditOrderController::class, 'reject']);
+        Route::get('packages', [Admin\PackageController::class, 'index']);
+        Route::post('packages', [Admin\PackageController::class, 'store']);
+        Route::put('packages/{package}', [Admin\PackageController::class, 'update']);
+        Route::delete('packages/{package}', [Admin\PackageController::class, 'destroy']);
+        Route::get('tiers', [Admin\TierController::class, 'index']);
+        Route::put('tiers', [Admin\TierController::class, 'replace']);
+        Route::post('users/{user}/credits', [Admin\UserController::class, 'credits']);
+
+        // ประกาศ/โปสเตอร์ป๊อปอัป (แก้ไขใช้ POST เพราะส่งรูปแบบ multipart)
+        Route::get('announcements', [Admin\AnnouncementController::class, 'index']);
+        Route::post('announcements', [Admin\AnnouncementController::class, 'store']);
+        Route::post('announcements/{announcement}', [Admin\AnnouncementController::class, 'update']);
+        Route::delete('announcements/{announcement}', [Admin\AnnouncementController::class, 'destroy']);
+
         Route::get('reports', [Admin\ReportController::class, 'index']);
         Route::post('reports/{report}/resolve', [Admin\ReportController::class, 'resolve']);
         Route::post('reports/{report}/dismiss', [Admin\ReportController::class, 'dismiss']);
@@ -72,6 +93,13 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
     Route::get('my/rentals', [RentalController::class, 'mine']);
     Route::get('my/rental-requests', [RentalController::class, 'incoming']);
     Route::get('rentals/{rental}', [RentalController::class, 'show']);
+    Route::get('pricing', [PricingController::class, 'show']);
+    Route::get('pricing/quote', [PricingController::class, 'quote']);
+    Route::get('my/credits', [CreditController::class, 'history']);
+    Route::get('credit-orders', [CreditController::class, 'orders']);
+    Route::get('credit-orders/{order}', [CreditController::class, 'show']);
+    Route::get('credit-orders/{order}/slip', [CreditController::class, 'slipFile']);
+    Route::get('announcements/active', [AnnouncementController::class, 'active']);
     Route::get('conversations', [ConversationController::class, 'index']);
     Route::get('conversations/{conversation}', [ConversationController::class, 'show']);
     Route::get('conversations/{conversation}/messages', [MessageController::class, 'index']);
@@ -83,6 +111,11 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
         Route::put('products/{product}/wishlist', [WishlistController::class, 'store']);
         Route::delete('products/{product}/wishlist', [WishlistController::class, 'destroy']);
 
+        Route::post('credit-orders', [CreditController::class, 'store'])->middleware('throttle:10,1');
+        Route::post('credit-orders/{order}/slip', [CreditController::class, 'slip']);
+        Route::post('credit-orders/{order}/cancel', [CreditController::class, 'cancel']);
+        Route::post('announcements/{announcement}/dismiss', [AnnouncementController::class, 'dismiss']);
+        Route::post('products/{product}/renew', [ProductController::class, 'renew']);
         Route::post('products/{product}/conversations', [ConversationController::class, 'store']);
         Route::post('conversations/{conversation}/sell', [ConversationController::class, 'sell']);
         Route::post('conversations/{conversation}/messages', [MessageController::class, 'store'])->middleware('throttle:40,1');

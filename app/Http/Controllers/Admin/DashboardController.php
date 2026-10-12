@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\CreditOrder;
+use App\Models\CreditTransaction;
 use App\Models\Product;
 use App\Models\Rental;
 use App\Models\Report;
@@ -44,6 +46,15 @@ class DashboardController extends Controller
                 'total' => Report::count(),
             ],
             'reviews' => ['total' => Review::count()],
+            // รายได้จริง = ออเดอร์เครดิตที่แอดมินอนุมัติแล้ว (บาท)
+            'revenue' => [
+                'total' => (int) CreditOrder::where('status', CreditOrder::APPROVED)->sum('amount'),
+                'last_30d' => (int) CreditOrder::where('status', CreditOrder::APPROVED)->where('reviewed_at', '>=', now()->subDays(30))->sum('amount'),
+                'orders_approved' => CreditOrder::where('status', CreditOrder::APPROVED)->count(),
+                'orders_pending' => CreditOrder::where('status', CreditOrder::PENDING)->count(),
+                'credits_sold' => (int) CreditOrder::where('status', CreditOrder::APPROVED)->sum('credits'),
+                'credits_used' => (int) abs(CreditTransaction::whereIn('type', ['listing', 'upgrade', 'renewal'])->sum('amount')),
+            ],
             'categories' => Category::count(),
         ]);
     }

@@ -62,6 +62,9 @@ class ConversationController extends Controller
         if ($product->status === ProductStatus::Closed) {
             throw ValidationException::withMessages(['product' => 'ประกาศนี้ปิดแล้ว เริ่มแชทใหม่ไม่ได้']);
         }
+        if ($product->isExpired()) {
+            throw ValidationException::withMessages(['product' => 'ประกาศนี้หมดอายุแล้ว']);
+        }
         if ($product->owner->isSuspended()) {
             throw ValidationException::withMessages(['product' => 'ผู้ลงประกาศไม่พร้อมรับข้อความ']);
         }

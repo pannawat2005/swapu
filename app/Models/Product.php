@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,7 +27,19 @@ class Product extends Model
         return [
             'type' => ProductType::class,
             'status' => ProductStatus::class,
+            'expires_at' => 'datetime',
         ];
+    }
+
+    /** ประกาศที่ยังไม่หมดอายุ (ไม่มีวันหมดอายุ = ยังใช้ได้) */
+    public function scopeLive(Builder $query): Builder
+    {
+        return $query->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->expires_at !== null && $this->expires_at->isPast();
     }
 
     public function owner(): BelongsTo

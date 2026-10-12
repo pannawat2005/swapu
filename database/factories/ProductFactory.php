@@ -22,7 +22,13 @@ class ProductFactory extends Factory
             'rent_price_per_day' => null,
             'deposit' => 0,
             'status' => ProductStatus::Available,
+            'expires_at' => now()->addDays(30),
         ];
+    }
+
+    public function expired(): static
+    {
+        return $this->state(fn () => ['expires_at' => now()->subDay()]);
     }
 
     public function forRent(): static

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\RentalStatus;
+use App\Models\CreditOrder;
 use App\Models\Message;
 use App\Models\Product;
 use App\Models\Rental;
@@ -49,10 +50,12 @@ class ProfileController extends Controller
         ];
 
         $summary['unread_messages'] = $this->unreadMessages($request->user()->id);
+        $summary['credits'] = $request->user()->credits;
 
         // แอดมินเห็นจำนวนรายงานที่รอตรวจสอบด้วย
         if ($request->user()->isAdmin()) {
             $summary['open_reports'] = Report::where('status', ReportStatus::Open->value)->count();
+            $summary['pending_orders'] = CreditOrder::where('status', CreditOrder::PENDING)->count();
         }
 
         return response()->json($summary);

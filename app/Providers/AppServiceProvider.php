@@ -11,7 +11,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // ตัวเดียวต่อคำขอ: โหลดตารางอัตราเครดิตครั้งเดียว (หน้ารายการประกาศคำนวณค่าต่ออายุหลายชิ้น ไม่ต้อง query ซ้ำ)
+        $this->app->singleton(\App\Services\CreditService::class);
     }
 
     /**

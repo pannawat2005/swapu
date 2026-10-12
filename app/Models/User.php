@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\UserRole;
+use App\Services\CreditService;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -54,9 +55,20 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        // ทุกบัญชีที่สมัครใหม่ได้เครดิตต้อนรับ (ตั้งค่าที่ config swapu.welcome_credits)
+        static::created(fn (User $user) => app(CreditService::class)->grantWelcome($user));
+    }
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
+    }
+
+    public function creditTransactions(): HasMany
+    {
+        return $this->hasMany(CreditTransaction::class);
     }
 
     /** รายการเช่าที่ผู้ใช้นี้ไปเช่าเอง (ในฐานะผู้เช่า) */

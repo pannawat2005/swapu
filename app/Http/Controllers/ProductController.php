@@ -9,9 +9,12 @@ use App\Http\Resources\ProductDetailResource;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\CreditService;
+use App\Services\InsufficientCredits;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
@@ -19,12 +22,16 @@ class ProductController extends Controller
 {
     private const RELATIONS = ['category:id,name,slug', 'owner:id,name', 'images'];
 
+    public function __construct(private CreditService $credits)
+    {
+    }
+
     public function index(Request $request): AnonymousResourceCollection
     {
-        // สินค้าของบัญชีที่ถูกระงับไม่แสดงในตลาด
+        // ตลาดแสดงเฉพาะประกาศที่ยังไม่หมดอายุ และไม่ใช่ของบัญชีที่ถูกระงับ
         return $this->listing(
             $request,
-            Product::query()->whereHas('owner', fn ($q) => $q->whereNull('suspended_at')),
+            Product::query()->live()->whereHas('owner', fn ($q) => $q->whereNull('suspended_at')),
         );
     }
 
@@ -42,30 +49,108 @@ class ProductController extends Controller
         return new ProductDetailResource($this->withWishlisted($product, $request->user()));
     }
 
+    // ลงประกาศ: หักเครดิตตามมูลค่าสินค้า (ไม่พอ = 402 และไม่สร้างประกาศ) ประกาศมีอายุตาม config swapu.listing_days
     public function store(ProductRequest $request): JsonResponse
     {
-        $product = new Product($this->normalized($request->validated(), ProductType::from($request->input('type'))));
-        $product->status = ProductStatus::Available;
-        $product->user_id = $request->user()->id; // ห้ามรับจาก request
-        $product->save();
+        $user = $request->user();
+        $data = $this->normalized($request->validated(), ProductType::from($request->input('type')));
+        $cost = $this->credits->costFor(
+            ProductType::from($request->input('type')),
+            $data['price'] ?? null,
+            $data['rent_price_per_day'] ?? null,
+            $data['deposit'] ?? 0,
+        );
+
+        try {
+            $product = DB::transaction(function () use ($user, $data, $cost) {
+                $product = new Product($data);
+                $product->status = ProductStatus::Available;
+                $product->user_id = $user->id; // ห้ามรับจาก request
+                $product->expires_at = now()->addDays(config('swapu.listing_days'));
+                $product->credits_paid = $user->isAdmin() ? 0 : $cost;
+                $product->save();
+
+                $this->credits->spend($user, $cost, 'listing', [
+                    'product_id' => $product->id,
+                    'note' => 'ลงประกาศ: ' . $product->title,
+                ]);
+
+                return $product;
+            });
+        } catch (InsufficientCredits $e) {
+            return $this->insufficient($e);
+        }
 
         $product->load(self::RELATIONS);
 
-        return (new ProductResource($this->withWishlisted($product, $request->user())))
+        return (new ProductResource($this->withWishlisted($product, $user)))
             ->response()
             ->setStatusCode(201);
     }
 
-    public function update(ProductRequest $request, Product $product): ProductResource
+    public function update(ProductRequest $request, Product $product): JsonResponse|ProductResource
     {
         Gate::authorize('update', $product);
 
         $type = ProductType::tryFrom($request->input('type', '')) ?? $product->type;
-        $product->update($this->normalized($request->validated(), $type));
+
+        try {
+            DB::transaction(function () use ($request, $product, $type) {
+                $product->update($this->normalized($request->validated(), $type));
+
+                // แก้ราคา/ประเภทให้มูลค่าสูงขึ้น = ต้องจ่ายส่วนต่างของเครดิต (กันลงถูกๆ แล้วแก้เป็นราคาแพง)
+                // คิดเฉพาะกรณีเจ้าของแก้เอง และไม่คืนเครดิตถ้าแก้ให้ถูกลง
+                if ($request->user()->id === $product->user_id) {
+                    $newCost = $this->credits->costForProduct($product);
+                    if ($newCost > $product->credits_paid) {
+                        $this->credits->spend($request->user(), $newCost - $product->credits_paid, 'upgrade', [
+                            'product_id' => $product->id,
+                            'note' => 'ปรับราคา/ประเภท: ' . $product->title,
+                        ]);
+                        $product->forceFill(['credits_paid' => $newCost])->save();
+                    }
+                }
+            });
+        } catch (InsufficientCredits $e) {
+            return $this->insufficient($e, 'แก้ราคานี้ต้องเพิ่มเครดิต');
+        }
 
         // เปลี่ยนสถานะกลับเป็นไม่ปิด = ยกเลิกการขาย ผู้ซื้อที่บันทึกไว้ต้องถูกล้าง
         if ($request->has('status') && $product->status !== ProductStatus::Closed && $product->buyer_id !== null) {
             $product->forceFill(['buyer_id' => null])->save();
+        }
+
+        $product->load(self::RELATIONS);
+
+        return new ProductResource($this->withWishlisted($product, $request->user()));
+    }
+
+    // ต่ออายุประกาศอีกรอบ: ใช้เครดิตเท่าอัตราปัจจุบัน ต่อจากวันหมดอายุเดิม (ถ้ายังไม่หมด) หรือนับจากวันนี้ (ถ้าหมดแล้ว)
+    public function renew(Request $request, Product $product): JsonResponse|ProductResource
+    {
+        Gate::authorize('update', $product);
+
+        if ($product->status === ProductStatus::Closed) {
+            return response()->json(['message' => 'ประกาศที่ปิดแล้ว (ขายแล้ว/ปล่อยเช่าแล้ว) ต่ออายุไม่ได้'], 422);
+        }
+
+        $cost = $this->credits->costForProduct($product);
+
+        try {
+            DB::transaction(function () use ($request, $product, $cost) {
+                $this->credits->spend($request->user(), $cost, 'renewal', [
+                    'product_id' => $product->id,
+                    'note' => 'ต่ออายุ: ' . $product->title,
+                ]);
+
+                $from = $product->expires_at && $product->expires_at->isFuture() ? $product->expires_at : now();
+                $product->forceFill([
+                    'expires_at' => $from->copy()->addDays(config('swapu.listing_days')),
+                    'credits_paid' => $request->user()->isAdmin() ? 0 : $cost,
+                ])->save();
+            });
+        } catch (InsufficientCredits $e) {
+            return $this->insufficient($e);
         }
 
         $product->load(self::RELATIONS);
@@ -118,6 +203,16 @@ class ProductController extends Controller
             ->withQueryString();
 
         return ProductResource::collection($products);
+    }
+
+    private function insufficient(InsufficientCredits $e, ?string $prefix = null): JsonResponse
+    {
+        return response()->json([
+            'message' => ($prefix ? $prefix . ': ' : '') . $e->getMessage(),
+            'code' => 'insufficient_credits',
+            'required' => $e->required,
+            'balance' => $e->balance,
+        ], 402);
     }
 
     private function withWishlisted(Product $product, User $user): Product

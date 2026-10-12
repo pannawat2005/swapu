@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\CreditService;
+use App\Services\InsufficientCredits;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -49,6 +51,37 @@ class UserController extends Controller
         return response()->json($this->present($user));
     }
 
+    // แจก/หักเครดิตด้วยมือ (โปรโมชัน ชดเชย แก้ข้อผิดพลาด) ต้องมีโน้ต และหักเกินยอดที่มีไม่ได้
+    public function credits(Request $request, User $user, CreditService $credits): JsonResponse
+    {
+        $data = $request->validate([
+            'amount' => ['required', 'integer', 'not_in:0', 'between:-1000,1000'],
+            'note' => ['required', 'string', 'max:200'],
+        ], [
+            'amount.not_in' => 'จำนวนเครดิตต้องไม่เป็น 0',
+            'amount.between' => 'ปรับได้ครั้งละไม่เกิน 1,000 เครดิต',
+            'note.required' => 'กรุณาระบุเหตุผล (บันทึกในประวัติของผู้ใช้)',
+        ]);
+
+        if ($user->isAdmin()) {
+            return response()->json(['message' => 'แอดมินลงประกาศฟรี ไม่ใช้เครดิต'], 422);
+        }
+
+        $meta = ['created_by' => $request->user()->id, 'note' => trim($data['note'])];
+
+        if ($data['amount'] > 0) {
+            $credits->grant($user, $data['amount'], 'admin', $meta);
+        } else {
+            try {
+                $credits->spend($user, -$data['amount'], 'admin', $meta);
+            } catch (InsufficientCredits $e) {
+                return response()->json(['message' => "หักไม่ได้ ผู้ใช้มีเครดิตเพียง {$e->balance}"], 422);
+            }
+        }
+
+        return response()->json($this->present($user->fresh()));
+    }
+
     public function unsuspend(User $user): JsonResponse
     {
         $user->suspended_at = null;
@@ -64,6 +97,7 @@ class UserController extends Controller
             'name' => $user->name,
             'email' => $user->email,
             'role' => $user->role->value,
+            'credits' => $user->credits,
             'suspended_at' => $user->suspended_at,
             'created_at' => $user->created_at,
             'products_count' => $user->products_count ?? $user->products()->count(),
