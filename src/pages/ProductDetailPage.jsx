@@ -1,0 +1,159 @@
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import api, { errorMessage } from '../api'
+import { useAuth } from '../auth/authContext'
+import { useApi } from '../useApi'
+import { TYPE_LABEL, baht, dateText, priceText, statusLabel } from '../utils'
+
+export default function ProductDetailPage() {
+  const { id } = useParams()
+  // key ทำให้เปลี่ยนสินค้าแล้วรูปที่เลือกอยู่รีเซ็ตเอง
+  return <ProductDetail key={id} id={id} />
+}
+
+function ProductDetail({ id }) {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const { data, error, status, loading, reload } = useApi(`/products/${id}`)
+  const [selected, setSelected] = useState(0)
+  const [actionError, setActionError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  if (loading) return <p className="page-sub">กำลังโหลด…</p>
+  if (status === 404) {
+    return (
+      <div className="empty">
+        <p className="empty-title">ไม่พบสินค้านี้</p>
+        <p>ประกาศอาจถูกลบไปแล้ว</p>
+        <Link to="/" className="btn btn-primary">กลับไปตลาด</Link>
+      </div>
+    )
+  }
+  if (error || !data) return <p className="notice notice-error" role="alert">{error}</p>
+
+  const product = data.data
+  const images = product.images || []
+  const canManage = user.id === product.owner.id || user.role === 'admin'
+  const isRent = product.type === 'rent'
+
+  async function changeStatus(next) {
+    setBusy(true)
+    setActionError('')
+    try {
+      await api.patch(`/products/${id}`, { status: next })
+      reload()
+    } catch (err) {
+      setActionError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function remove() {
+    if (!window.confirm('ต้องการลบประกาศนี้ใช่ไหม')) return
+    setBusy(true)
+    setActionError('')
+    try {
+      await api.delete(`/products/${id}`)
+      navigate('/my-products', { replace: true })
+    } catch (err) {
+      setActionError(errorMessage(err))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <Link to="/" className="crumb">← กลับไปตลาด</Link>
+
+      <div className="detail">
+        <section className="gallery" aria-label="รูปสินค้า">
+          {images.length > 0 ? (
+            <>
+              <img className="gallery-main" src={images[selected]?.url} alt={product.title} />
+              {images.length > 1 && (
+                <div className="gallery-thumbs">
+                  {images.map((image, i) => (
+                    <button
+                      key={image.id}
+                      type="button"
+                      className={i === selected ? 'is-active' : ''}
+                      aria-label={`ดูรูปที่ ${i + 1}`}
+                      aria-pressed={i === selected}
+                      onClick={() => setSelected(i)}
+                    >
+                      <img src={image.url} alt="" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="gallery-main thumb-empty">ไม่มีรูป</div>
+          )}
+        </section>
+
+        <section className="info">
+          <div className="badges">
+            <span className={`badge badge-${product.type}`}>{TYPE_LABEL[product.type]}</span>
+            <span className={`badge ${product.status === 'available' ? 'badge-ok' : 'badge-muted'}`}>
+              {statusLabel(product)}
+            </span>
+            <span className="badge badge-line">{product.category?.name}</span>
+          </div>
+
+          <h1 className="page-title">{product.title}</h1>
+          <p className="price price-lg">{priceText(product)}</p>
+          {isRent && (
+            <p className="deposit">เงินมัดจำ {baht(product.deposit)} (ผู้ให้เช่ากำหนด)</p>
+          )}
+
+          {product.description && <p className="desc">{product.description}</p>}
+
+          <dl className="facts">
+            <div>
+              <dt>ผู้ลงประกาศ</dt>
+              <dd>{product.owner.name}</dd>
+            </div>
+            <div>
+              <dt>ลงเมื่อ</dt>
+              <dd>{dateText(product.created_at)}</dd>
+            </div>
+          </dl>
+
+          {canManage ? (
+            <div className="manage">
+              <p className="manage-title">จัดการประกาศ</p>
+              <label className="field-label" htmlFor="status">สถานะสินค้า</label>
+              <select
+                id="status"
+                className="field"
+                value={product.status}
+                disabled={busy}
+                onChange={(e) => changeStatus(e.target.value)}
+              >
+                <option value="available">ว่าง</option>
+                <option value="pending">กำลังทำรายการ</option>
+                <option value="closed">{isRent ? 'ปล่อยเช่าแล้ว' : 'ขายแล้ว'}</option>
+              </select>
+              {actionError && <p className="msg error" role="alert">{actionError}</p>}
+              <div className="manage-actions">
+                <Link to={`/products/${id}/edit`} className="btn btn-outline">แก้ไข</Link>
+                <button type="button" className="btn btn-danger" disabled={busy} onClick={remove}>
+                  ลบประกาศ
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="manage">
+              <button type="button" className="btn btn-primary btn-block" disabled>
+                แชทกับผู้ลงประกาศ (เร็วๆ นี้)
+              </button>
+              <p className="card-meta">ระบบแชทและจองคิวเช่ากำลังพัฒนา</p>
+            </div>
+          )}
+        </section>
+      </div>
+    </>
+  )
+}

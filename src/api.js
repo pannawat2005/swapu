@@ -14,6 +14,19 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// token หมดอายุหรือถูกเพิกถอน: ล้างแล้วพากลับหน้าล็อกอิน (ไม่นับ endpoint ล็อกอินเอง)
+api.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    const url = err.config?.url || ''
+    if (err.response?.status === 401 && localStorage.getItem(TOKEN_KEY) && !url.startsWith('/auth/')) {
+      localStorage.removeItem(TOKEN_KEY)
+      window.location.assign('/login')
+    }
+    return Promise.reject(err)
+  },
+)
+
 // แปลง error จาก axios เป็นข้อความที่ผู้ใช้อ่านรู้เรื่อง
 export function errorMessage(err) {
   if (!err.response) {
@@ -24,7 +37,18 @@ export function errorMessage(err) {
   if (status === 429 && !/[ก-๙]/.test(message || '')) {
     message = 'ส่งคำขอบ่อยเกินไป รอสักครู่แล้วลองใหม่'
   }
+  if (status === 403 && !/[ก-๙]/.test(message || '')) {
+    message = 'คุณไม่มีสิทธิ์ทำรายการนี้'
+  }
   return message || 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง'
+}
+
+// ข้อความ error รายช่อง (เฉพาะ 422) เช่น { title: 'กรุณากรอก...' }
+export function fieldErrors(err) {
+  if (err.response?.status !== 422) return {}
+  return Object.fromEntries(
+    Object.entries(err.response.data?.errors || {}).map(([key, list]) => [key, list[0]]),
+  )
 }
 
 export default api
