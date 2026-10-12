@@ -6,6 +6,7 @@ import AdminCategories from './pages/admin/AdminCategories'
 import AdminConversation from './pages/admin/AdminConversation'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminLayout from './pages/admin/AdminLayout'
+import AdminLoginPage from './pages/AdminLoginPage'
 import AdminProducts from './pages/admin/AdminProducts'
 import AdminReports from './pages/admin/AdminReports'
 import AdminUsers from './pages/admin/AdminUsers'
@@ -25,6 +26,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/admin-login" element={<AdminLoginPage />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>

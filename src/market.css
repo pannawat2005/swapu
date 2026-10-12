@@ -419,6 +419,11 @@ a.nav-name:hover { color: var(--primary); text-decoration: underline; }
 .chat-attachment { margin: 0; font-size: 0.85rem; color: var(--primary-hover); display: flex; gap: 10px; align-items: center; word-break: break-all; }
 .report-view { padding: 4px 12px; font-size: 0.82rem; }
 
+/* ---------- ทางเข้าผู้ดูแล ---------- */
+.admin-entry { display: block; margin: 14px auto 0; text-align: center; font-size: 0.8rem; color: var(--faint); text-decoration: none; }
+.admin-entry:hover { color: var(--primary); text-decoration: underline; }
+.admin-pass-label { margin-top: 12px; }
+
 /* ---------- มือถือ ---------- */
 @media (max-width: 860px) {
   .toolbar { grid-template-columns: 1fr 1fr; }

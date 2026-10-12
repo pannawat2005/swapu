@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import api, { errorMessage } from '../api'
 import { useAuth } from '../auth/authContext'
 import { GoogleLogo, Mark } from '../components/Brand'
@@ -236,6 +236,7 @@ export default function LoginPage() {
               <br />
               หรือเข้าสู่ระบบด้วยบัญชี Google นักศึกษา มจพ.
             </p>
+            <Link to="/admin-login" className="link admin-entry">สำหรับผู้ดูแลระบบ</Link>
           </form>
         )}
 
