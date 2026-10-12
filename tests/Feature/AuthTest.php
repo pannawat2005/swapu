@@ -14,11 +14,15 @@ class AuthTest extends TestCase
 
     private const STUDENT = 's6806021411163@kmutnb.ac.th';
 
+    // ในระบบเก็บเป็นโดเมน email.kmutnb.ac.th เสมอ
+    private const CANONICAL = 's6806021411163@email.kmutnb.ac.th';
+
     public static function invalidEmails(): array
     {
         return [
             'gmail' => ['a@gmail.com'],
-            'old student domain' => ['s6806021411163@email.kmutnb.ac.th'],
+            'other subdomain' => ['s6806021411163@mail.kmutnb.ac.th'],
+            'lookalike domain' => ['s6806021411163@kmutnb.ac.th.evil.com'],
             'staff' => ['somchai.s@kmutnb.ac.th'],
             'too short' => ['s680602141@kmutnb.ac.th'],
             'too long' => ['s68060214111633@kmutnb.ac.th'],
@@ -40,7 +44,26 @@ class AuthTest extends TestCase
         $this->postJson('/api/auth/request-otp', ['email' => ' S6806021411163@KMUTNB.AC.TH '])
             ->assertOk();
 
-        $this->assertDatabaseHas('otp_codes', ['email' => self::STUDENT]);
+        $this->assertDatabaseHas('otp_codes', ['email' => self::CANONICAL]);
+    }
+
+    public function test_email_domain_variant_is_accepted(): void
+    {
+        $this->postJson('/api/auth/request-otp', ['email' => 's6806021411163@email.kmutnb.ac.th'])->assertOk();
+
+        $this->assertDatabaseHas('otp_codes', ['email' => self::CANONICAL]);
+    }
+
+    public function test_both_domains_log_into_the_same_account(): void
+    {
+        $this->seedOtp('111111');
+        $this->postJson('/api/auth/verify-otp', ['email' => self::STUDENT, 'code' => '111111'])->assertOk();
+
+        OtpCode::query()->delete();
+        $this->seedOtp('222222');
+        $this->postJson('/api/auth/verify-otp', ['email' => self::CANONICAL, 'code' => '222222'])->assertOk();
+
+        $this->assertDatabaseCount('users', 1);
     }
 
     public function test_request_otp_has_resend_cooldown(): void
@@ -55,13 +78,13 @@ class AuthTest extends TestCase
 
         $res = $this->postJson('/api/auth/verify-otp', ['email' => self::STUDENT, 'code' => '123456']);
 
-        $res->assertOk()->assertJsonPath('user.email', self::STUDENT);
-        $this->assertDatabaseHas('users', ['email' => self::STUDENT]);
+        $res->assertOk()->assertJsonPath('user.email', self::CANONICAL);
+        $this->assertDatabaseHas('users', ['email' => self::CANONICAL]);
 
         $this->withHeader('Authorization', 'Bearer ' . $res->json('token'))
             ->getJson('/api/me')
             ->assertOk()
-            ->assertJsonPath('email', self::STUDENT);
+            ->assertJsonPath('email', self::CANONICAL);
     }
 
     public function test_verify_otp_rejects_wrong_code_and_counts_attempts(): void
@@ -119,7 +142,7 @@ class AuthTest extends TestCase
     private function seedOtp(string $code, array $overrides = []): void
     {
         OtpCode::create(array_merge([
-            'email' => self::STUDENT,
+            'email' => self::CANONICAL,
             'code_hash' => hash_hmac('sha256', $code, config('app.key')),
             'expires_at' => now()->addMinutes(10),
         ], $overrides));

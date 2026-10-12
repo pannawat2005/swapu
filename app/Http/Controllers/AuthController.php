@@ -23,7 +23,8 @@ class AuthController extends Controller
     public function requestOtp(Request $request): JsonResponse
     {
         $request->validate(['email' => ['required', 'email:rfc', 'max:255']]);
-        $email = $this->normalizeEmail($request->input('email'));
+        $typed = $this->normalizeEmail($request->input('email'));
+        $email = $this->canonicalEmail($typed);
 
         if (! $this->isStudentEmail($email)) {
             return response()->json([
@@ -60,7 +61,7 @@ class AuthController extends Controller
 
         Mail::raw(
             "SwapU OTP: {$code}\n\nรหัสนี้ใช้ได้ " . self::OTP_TTL_MINUTES . " นาที อย่าบอกรหัสนี้กับใคร",
-            fn ($m) => $m->to($email)->subject('รหัสยืนยัน SwapU')
+            fn ($m) => $m->to($typed)->subject('รหัสยืนยัน SwapU')
         );
 
         return response()->json([
@@ -75,7 +76,7 @@ class AuthController extends Controller
             'email' => ['required', 'email:rfc', 'max:255'],
             'code' => ['required', 'digits:6'],
         ]);
-        $email = $this->normalizeEmail($request->input('email'));
+        $email = $this->canonicalEmail($this->normalizeEmail($request->input('email')));
         $code = $request->input('code');
 
         if (! $this->isStudentEmail($email)) {
@@ -147,7 +148,7 @@ class AuthController extends Controller
             return response()->json(['message' => 'อีเมล Google นี้ยังไม่ได้รับการยืนยัน'], 422);
         }
 
-        $email = $this->normalizeEmail($payload['email']);
+        $email = $this->canonicalEmail($this->normalizeEmail($payload['email']));
 
         if (! $this->isStudentEmail($email)) {
             return response()->json(['message' => 'ใช้ได้เฉพาะอีเมลนักศึกษา มจพ. เท่านั้น'], 422);
@@ -188,6 +189,17 @@ class AuthController extends Controller
     private function normalizeEmail(string $email): string
     {
         return Str::lower(trim($email));
+    }
+
+    /**
+     * นักศึกษาคนเดียวกันอาจใช้ s…@kmutnb.ac.th หรือ s…@email.kmutnb.ac.th
+     * เก็บเป็นโดเมน email.kmutnb.ac.th เสมอ เพื่อไม่ให้เกิดสองบัญชี (ส่ง OTP ไปที่อีเมลที่ผู้ใช้กรอกจริง)
+     */
+    private function canonicalEmail(string $email): string
+    {
+        return Str::endsWith($email, '@kmutnb.ac.th')
+            ? Str::beforeLast($email, '@') . '@email.kmutnb.ac.th'
+            : $email;
     }
 
     private function isStudentEmail(string $email): bool

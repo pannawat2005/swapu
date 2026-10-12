@@ -1,6 +1,6 @@
 <?php
 
 return [
-    // อนุญาตเฉพาะอีเมลนักศึกษา มจพ. เช่น s6806021411163@kmutnb.ac.th
-    'student_email_pattern' => '/^s\d{13}@kmutnb\.ac\.th$/',
+    // อนุญาตเฉพาะอีเมลนักศึกษา มจพ. s + เลข 13 หลัก ลงท้าย @kmutnb.ac.th หรือ @email.kmutnb.ac.th
+    'student_email_pattern' => '/^s\d{13}@(email\.)?kmutnb\.ac\.th$/',
 ];
