@@ -54,6 +54,7 @@ export default function Layout() {
           <div className="nav-user">
             <Link to="/products/new" className="btn btn-primary">+ ลงขาย</Link>
             <Link to="/profile" className="nav-name" title={`${user.email} (แก้โปรไฟล์)`}>{user.name}</Link>
+            {user.role === 'admin' && <span className="admin-badge">แอดมิน</span>}
             <button type="button" className="btn btn-ghost" onClick={onLogout}>ออกจากระบบ</button>
           </div>
         </div>
