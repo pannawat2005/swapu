@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Enums\ProductType;
 use App\Enums\RentalStatus;
 use App\Models\Rental;
+use App\Models\Review;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -22,6 +23,7 @@ class ProductDetailResource extends ProductResource
         $data = parent::toArray($request);
 
         $visible = $request->user() !== null && $this->contactVisibleTo($request->user());
+        $stats = Review::statsFor($this->owner->id);
 
         $data['owner'] = [
             'id' => $this->owner->id,
@@ -29,6 +31,8 @@ class ProductDetailResource extends ProductResource
             'contact' => $visible ? $this->owner->contact : null,
             // true = มีกติกาซ่อนไว้ (สินค้าเช่าที่ยังไม่ได้รับคำขอ) ให้หน้าบ้านบอกเหตุผล
             'contact_locked' => $this->type === ProductType::Rent && ! $visible,
+            'rating_avg' => $stats['avg'],
+            'rating_count' => $stats['count'],
         ];
 
         return $data;

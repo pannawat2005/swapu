@@ -12,6 +12,7 @@ class RentalResource extends JsonResource
     public function toArray(Request $request): array
     {
         $image = $this->product->images->first();
+        $myReview = $this->reviews->firstWhere('reviewer_id', $request->user()->id);
         $showContacts = in_array($this->status, \App\Enums\RentalStatus::occupying(), true);
 
         return [
@@ -44,6 +45,11 @@ class RentalResource extends JsonResource
             ],
             // ปุ่มที่ผู้ใช้คนนี้กดได้ตอนนี้ (หน้าบ้านไม่ต้องคิดกติกาเอง)
             'actions' => $this->actionsFor($request->user()),
+            // รีวิวของผู้ใช้คนนี้ต่อรายการนี้ (ให้ได้หลังคืนของแล้ว ครั้งเดียว)
+            'my_review' => $myReview ? ['rating' => $myReview->rating, 'comment' => $myReview->comment] : null,
+            'can_review' => $this->status === \App\Enums\RentalStatus::Returned
+                && ! $myReview
+                && ($request->user()->id === $this->renter_id || $request->user()->id === $this->product->user_id),
         ];
     }
 }

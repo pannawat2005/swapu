@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Rental;
+use App\Models\Report;
+use App\Models\Review;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 
@@ -37,6 +39,11 @@ class DashboardController extends Controller
                 'new_7d' => Rental::where('created_at', '>=', $weekAgo)->count(),
                 'by_status' => $countBy(Rental::query(), 'status'),
             ],
+            'reports' => [
+                'open' => Report::where('status', 'open')->count(),
+                'total' => Report::count(),
+            ],
+            'reviews' => ['total' => Review::count()],
             'categories' => Category::count(),
         ]);
     }

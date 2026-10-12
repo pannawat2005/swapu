@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 
 class RentalController extends Controller
 {
-    private const RELATIONS = ['product.owner', 'product.images', 'renter'];
+    private const RELATIONS = ['product.owner', 'product.images', 'renter', 'reviews'];
 
     public function __construct(private RentalService $rentals)
     {

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Enums\RentalStatus;
 use App\Models\Product;
 use App\Models\Rental;
+use App\Models\Report;
+use App\Enums\ReportStatus;
 use App\Services\RentalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,11 +40,18 @@ class ProfileController extends Controller
     {
         $myProducts = Product::withTrashed()->where('user_id', $request->user()->id)->select('id');
 
-        return response()->json([
+        $summary = [
             'pending_requests' => Rental::whereIn('product_id', $myProducts)
                 ->where('status', RentalStatus::Pending->value)
                 ->where('end_date', '>=', RentalService::today()) // คำขอที่เลยวันไปแล้วไม่นับ
                 ->count(),
-        ]);
+        ];
+
+        // แอดมินเห็นจำนวนรายงานที่รอตรวจสอบด้วย
+        if ($request->user()->isAdmin()) {
+            $summary['open_reports'] = Report::where('status', ReportStatus::Open->value)->count();
+        }
+
+        return response()->json($summary);
     }
 }

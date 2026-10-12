@@ -7,6 +7,9 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RentalController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureNotSuspended;
@@ -45,6 +48,11 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
         Route::get('products', [Admin\ProductController::class, 'index']);
         Route::post('products/{id}/restore', [Admin\ProductController::class, 'restore'])->whereNumber('id');
 
+        Route::get('reports', [Admin\ReportController::class, 'index']);
+        Route::post('reports/{report}/resolve', [Admin\ReportController::class, 'resolve']);
+        Route::post('reports/{report}/dismiss', [Admin\ReportController::class, 'dismiss']);
+        Route::delete('reviews/{review}', [Admin\ReviewController::class, 'destroy']);
+
         Route::get('categories', [Admin\CategoryController::class, 'index']);
         Route::post('categories', [Admin\CategoryController::class, 'store']);
         Route::put('categories/{category}', [Admin\CategoryController::class, 'update']);
@@ -59,11 +67,15 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
     Route::get('my/rentals', [RentalController::class, 'mine']);
     Route::get('my/rental-requests', [RentalController::class, 'incoming']);
     Route::get('rentals/{rental}', [RentalController::class, 'show']);
+    Route::get('users/{user}', [UserProfileController::class, 'show']);
+    Route::get('users/{user}/reviews', [UserProfileController::class, 'reviews']);
 
     Route::middleware('throttle:60,1')->group(function () {
         Route::put('products/{product}/wishlist', [WishlistController::class, 'store']);
         Route::delete('products/{product}/wishlist', [WishlistController::class, 'destroy']);
 
+        Route::post('rentals/{rental}/review', [ReviewController::class, 'store']);
+        Route::post('reports', [ReportController::class, 'store']);
         Route::post('products/{product}/rentals/quote', [RentalController::class, 'quote']);
         Route::post('products/{product}/rentals', [RentalController::class, 'store']);
         Route::post('rentals/{rental}/{action}', [RentalController::class, 'act'])
