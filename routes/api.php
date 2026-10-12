@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImageController;
+use App\Http\Controllers\RentalController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/ping', function () {
@@ -29,7 +30,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('products', [ProductController::class, 'index']);
     Route::get('products/{product}', [ProductController::class, 'show']);
 
+    Route::get('products/{product}/availability', [RentalController::class, 'availability']);
+    Route::get('my/rentals', [RentalController::class, 'mine']);
+    Route::get('my/rental-requests', [RentalController::class, 'incoming']);
+    Route::get('rentals/{rental}', [RentalController::class, 'show']);
+
     Route::middleware('throttle:60,1')->group(function () {
+        Route::post('products/{product}/rentals/quote', [RentalController::class, 'quote']);
+        Route::post('products/{product}/rentals', [RentalController::class, 'store']);
+        Route::post('rentals/{rental}/{action}', [RentalController::class, 'act'])
+            ->whereIn('action', ['approve', 'reject', 'cancel', 'pickup', 'return']);
+
         Route::post('products', [ProductController::class, 'store']);
         Route::match(['put', 'patch'], 'products/{product}', [ProductController::class, 'update']);
         Route::delete('products/{product}', [ProductController::class, 'destroy']);
