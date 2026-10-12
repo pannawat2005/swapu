@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import api, { errorMessage } from '../api'
+import api, { errorMessage, fieldErrors } from '../api'
 import { useAuth } from '../auth/authContext'
 import RentalBooking from '../components/RentalBooking'
 import ReportButton from '../components/ReportButton'
+import ReviewForm from '../components/ReviewForm'
 import { Stars } from '../components/Stars'
 import WishlistButton from '../components/WishlistButton'
+import { startChat } from '../chat'
 import { useApi } from '../useApi'
 import { TYPE_LABEL, baht, dateText, priceText, statusLabel } from '../utils'
 
@@ -133,6 +135,8 @@ function ProductDetail({ id }) {
             </div>
           </dl>
 
+          {product.deal && <DealBox product={product} deal={product.deal} onDone={reload} />}
+
           {canManage ? (
             <div className="manage">
               <p className="manage-title">จัดการประกาศ</p>
@@ -159,6 +163,7 @@ function ProductDetail({ id }) {
           ) : (
             <>
               {isRent && product.status !== 'closed' && <RentalBooking product={product} />}
+              {product.status !== 'closed' && <StartChat productId={product.id} />}
               <ContactBox owner={product.owner} />
               <ReportButton targetType="product" targetId={product.id} label="รายงานประกาศนี้" />
             </>
@@ -166,6 +171,60 @@ function ProductDetail({ id }) {
         </section>
       </div>
     </>
+  )
+}
+
+// ปุ่มเริ่มแชท: ห้องผูกกับสินค้าชิ้นนี้ (มีห้องอยู่แล้วก็เปิดห้องเดิม)
+function StartChat({ productId }) {
+  const navigate = useNavigate()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function go() {
+    setBusy(true)
+    setError('')
+    try {
+      navigate(`/chats/${await startChat(productId)}`)
+    } catch (err) {
+      setError(fieldErrors(err).product || errorMessage(err))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="manage">
+      <button type="button" className="btn btn-primary btn-block" disabled={busy} onClick={go}>
+        {busy ? 'กำลังเปิดห้องแชท…' : 'แชทกับผู้ขาย'}
+      </button>
+      <p className="card-meta">คุยตกลงราคา สภาพสินค้า นัดรับของในมหาวิทยาลัย และแนบสลิปโอนเงินในห้องแชท</p>
+      {error && <p className="msg error" role="alert">{error}</p>}
+    </div>
+  )
+}
+
+// การซื้อขายที่ผู้ขายกด "ขายให้คนนี้" แล้ว: ผู้ซื้อและผู้ขายให้คะแนนกัน
+function DealBox({ product, deal, onDone }) {
+  return (
+    <div className="manage">
+      <p className="manage-title">การซื้อขายนี้</p>
+      <p className="card-meta">
+        {deal.my_role === 'seller' ? 'ขายให้' : 'ซื้อจาก'}{' '}
+        <Link to={`/users/${deal.counterpart.id}`}>{deal.counterpart.name}</Link>
+      </p>
+      {deal.my_review ? (
+        <p className="card-meta my-review">
+          คุณให้ <Stars value={deal.my_review.rating} />
+          {deal.my_review.comment ? ` “${deal.my_review.comment}”` : ''}
+        </p>
+      ) : (
+        <ReviewForm
+          endpoint={`/products/${product.id}/review`}
+          formId={`sale-${product.id}`}
+          name={deal.counterpart.name}
+          onDone={onDone}
+        />
+      )}
+    </div>
   )
 }
 

@@ -3,11 +3,14 @@ import AdminRoute from './auth/AdminRoute'
 import ProtectedRoute from './auth/ProtectedRoute'
 import Layout from './components/Layout'
 import AdminCategories from './pages/admin/AdminCategories'
+import AdminConversation from './pages/admin/AdminConversation'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminProducts from './pages/admin/AdminProducts'
 import AdminReports from './pages/admin/AdminReports'
 import AdminUsers from './pages/admin/AdminUsers'
+import ChatRoomPage from './pages/ChatRoomPage'
+import ChatsPage from './pages/ChatsPage'
 import LoginPage from './pages/LoginPage'
 import MyProductsPage from './pages/MyProductsPage'
 import ProductDetailPage from './pages/ProductDetailPage'
@@ -32,6 +35,8 @@ export default function App() {
           <Route path="my-products" element={<MyProductsPage />} />
           <Route path="rentals" element={<RentalsPage />} />
           <Route path="wishlist" element={<WishlistPage />} />
+          <Route path="chats" element={<ChatsPage />} />
+          <Route path="chats/:id" element={<ChatRoomPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="users/:id" element={<UserProfilePage />} />
 
@@ -41,6 +46,7 @@ export default function App() {
               <Route path="users" element={<AdminUsers />} />
               <Route path="products" element={<AdminProducts />} />
               <Route path="reports" element={<AdminReports />} />
+              <Route path="conversations/:id" element={<AdminConversation />} />
               <Route path="categories" element={<AdminCategories />} />
             </Route>
           </Route>

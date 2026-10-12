@@ -4,7 +4,7 @@ import { useAuth } from '../auth/authContext'
 import { useApi } from '../useApi'
 import { Mark } from './Brand'
 
-const POLL_MS = 60000
+const POLL_MS = 20000
 
 export default function Layout() {
   const { user, logout } = useAuth()
@@ -23,6 +23,7 @@ export default function Layout() {
   }, [])
   const pending = summary.data?.pending_requests || 0
   const openReports = summary.data?.open_reports || 0
+  const unread = summary.data?.unread_messages || 0
 
   async function onLogout() {
     await logout()
@@ -41,6 +42,14 @@ export default function Layout() {
           <nav className="nav-links" aria-label="เมนูหลัก">
             <NavLink to="/" end>ตลาด</NavLink>
             <NavLink to="/my-products">ประกาศของฉัน</NavLink>
+            <NavLink to="/chats">
+              แชท
+              {unread > 0 && (
+                <span className="nav-badge" role="status" aria-label={`ข้อความที่ยังไม่อ่าน ${unread} ข้อความ`}>
+                  {unread > 99 ? '99+' : unread}
+                </span>
+              )}
+            </NavLink>
             <NavLink to="/wishlist">ที่บันทึกไว้</NavLink>
             {user.role === 'admin' && (
               <NavLink to="/admin">

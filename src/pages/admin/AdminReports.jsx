@@ -91,7 +91,9 @@ function ReportCard({ report, onChanged }) {
   return (
     <li className="report-card">
       <div className="report-top">
-        <span className={`badge ${t.type === 'product' ? 'badge-sale' : 'badge-rent'}`}>{t.type === 'product' ? 'ประกาศ' : 'บัญชี'}</span>
+        <span className={`badge ${t.type === 'product' ? 'badge-sale' : t.type === 'conversation' ? 'badge-ok' : 'badge-rent'}`}>
+          {{ product: 'ประกาศ', user: 'บัญชี', conversation: 'แชท' }[t.type]}
+        </span>
         <strong>{report.reason_label}</strong>
         <span className={`badge ${STATUS_BADGE[report.status]}`}>{STATUS_LABEL[report.status]}</span>
         <span className="card-meta report-date">{dateText(report.created_at)}</span>
@@ -103,6 +105,17 @@ function ReportCard({ report, onChanged }) {
             {t.deleted ? <span>{t.label}</span> : <Link to={`/products/${t.id}`}>{t.label}</Link>}
             {t.deleted && <span className="badge badge-danger">ลบแล้ว</span>}
             {t.owner && <span className="card-meta"> เจ้าของ: <Link to={`/users/${t.owner.id}`}>{t.owner.name}</Link> ({t.owner.email})</span>}
+          </>
+        ) : t.type === 'conversation' ? (
+          <>
+            <span>{t.label}</span>
+            {!t.missing && <Link to={`/admin/conversations/${t.id}`} className="btn btn-outline report-view">ดูบทสนทนา</Link>}
+            {t.participants.map((p) => (
+              <span key={p.role} className="card-meta">
+                {p.role === 'buyer' ? 'ผู้ซื้อ' : 'ผู้ขาย'}: <Link to={`/users/${p.id}`}>{p.name}</Link>
+                {p.suspended && <span className="badge badge-danger">ถูกระงับแล้ว</span>}
+              </span>
+            ))}
           </>
         ) : (
           <>
@@ -128,6 +141,20 @@ function ReportCard({ report, onChanged }) {
             {t.type === 'user' && !t.missing && !t.suspended && !t.is_admin && (
               <button type="button" className="btn btn-danger" disabled={busy} onClick={suspendUser}>ระงับบัญชี แล้วปิดเรื่อง</button>
             )}
+            {t.type === 'conversation' && t.participants.filter((p) => !p.suspended && !p.is_admin).map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className="btn btn-danger"
+                disabled={busy}
+                onClick={() => {
+                  if (!window.confirm(`ระงับบัญชี ${p.name} (${p.email}) แล้วปิดเรื่องนี้ใช่ไหม`)) return
+                  run([() => api.post(`/admin/users/${p.id}/suspend`)], 'resolve')
+                }}
+              >
+                ระงับ{p.role === 'buyer' ? 'ผู้ซื้อ' : 'ผู้ขาย'} แล้วปิดเรื่อง
+              </button>
+            ))}
             <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run([], 'resolve')}>ปิดเรื่อง (ดำเนินการแล้ว)</button>
             <button type="button" className="btn btn-outline" disabled={busy} onClick={() => run([], 'dismiss')}>ไม่พบความผิด</button>
           </div>

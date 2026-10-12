@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { startChat } from '../chat'
 import api, { errorMessage } from '../api'
 import ReviewForm from '../components/ReviewForm'
 import { Stars } from '../components/Stars'
@@ -24,6 +25,7 @@ const ACTIONS = {
 }
 
 export default function RentalsPage() {
+  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const tab = params.get('tab') === 'requests' ? 'requests' : 'mine'
   const { data, error, loading, reload } = useApi(tab === 'requests' ? '/my/rental-requests' : '/my/rentals')
@@ -43,6 +45,15 @@ export default function RentalsPage() {
       reload()
     } finally {
       setBusyId(null)
+    }
+  }
+
+  async function openChat(productId) {
+    setActionError('')
+    try {
+      navigate(`/chats/${await startChat(productId)}`)
+    } catch (err) {
+      setActionError(errorMessage(err))
     }
   }
 
@@ -120,7 +131,13 @@ export default function RentalsPage() {
                 </p>
               )}
               {rental.can_review && (
-                <ReviewForm rentalId={rental.id} name={party.name} onDone={reload} />
+                <ReviewForm endpoint={`/rentals/${rental.id}/review`} formId={`rental-${rental.id}`} name={party.name} onDone={reload} />
+              )}
+
+              {tab === 'mine' && !rental.product.deleted && ['pending', 'approved', 'picked_up'].includes(rental.status) && (
+                <div className="rental-actions">
+                  <button type="button" className="btn btn-outline" onClick={() => openChat(rental.product.id)}>แชทกับเจ้าของ</button>
+                </div>
               )}
 
               {rental.actions.length > 0 && (

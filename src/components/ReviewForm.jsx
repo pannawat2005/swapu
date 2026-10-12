@@ -3,7 +3,8 @@ import api, { errorMessage, fieldErrors } from '../api'
 import { StarInput } from './Stars'
 
 // ให้คะแนนอีกฝ่ายหลังคืนของแล้ว (ส่งแล้วแก้ไม่ได้ จึงมีข้อความเตือนก่อนส่ง)
-export default function ReviewForm({ rentalId, name, onDone }) {
+// endpoint: เช่น /rentals/5/review หรือ /products/7/review (รีวิวการขาย) / formId ใช้ผูก label กับช่องข้อความ
+export default function ReviewForm({ endpoint, formId, name, onDone }) {
   const [open, setOpen] = useState(false)
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
@@ -22,7 +23,7 @@ export default function ReviewForm({ rentalId, name, onDone }) {
     setErrors({})
     setMessage('')
     try {
-      await api.post(`/rentals/${rentalId}/review`, { rating, comment })
+      await api.post(endpoint, { rating, comment })
       onDone()
     } catch (err) {
       const fields = fieldErrors(err)
@@ -46,9 +47,9 @@ export default function ReviewForm({ rentalId, name, onDone }) {
       <StarInput value={rating} onChange={(n) => { setRating(n); setErrors({}) }} label={`คะแนนของ ${name}`} />
       {errors.rating && <p className="msg error" role="alert">{errors.rating}</p>}
 
-      <label className="field-label" htmlFor={`comment-${rentalId}`}>ข้อความ (ไม่บังคับ)</label>
+      <label className="field-label" htmlFor={`comment-${formId}`}>ข้อความ (ไม่บังคับ)</label>
       <textarea
-        id={`comment-${rentalId}`}
+        id={`comment-${formId}`}
         className="field"
         rows={3}
         maxLength={500}

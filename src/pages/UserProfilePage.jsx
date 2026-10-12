@@ -8,6 +8,8 @@ import { Stars } from '../components/Stars'
 import { useApi } from '../useApi'
 import { dateText } from '../utils'
 
+const ROLE_LABEL = { renter: 'ผู้เช่า', owner: 'เจ้าของ', buyer: 'ผู้ซื้อ', seller: 'ผู้ขาย' }
+
 // ตัวอักษรในวงกลมโปรไฟล์: ข้ามสระนำหน้า (เ แ โ ใ ไ) เพราะตัวเดียวอ่านไม่ออก
 const initial = (name) => (name.replace(/^[เแโใไ]+/, '').slice(0, 1) || name.slice(0, 1)).toUpperCase()
 
@@ -98,7 +100,7 @@ function Profile({ id }) {
               {review.comment && <p className="review-comment">{review.comment}</p>}
               <p className="card-meta">
                 โดย <Link to={`/users/${review.reviewer.id}`}>{review.reviewer.name}</Link>{' '}
-                ({review.reviewer_role === 'renter' ? 'ผู้เช่า' : 'เจ้าของ'}) · สินค้า:{' '}
+                ({ROLE_LABEL[review.reviewer_role]}) · สินค้า:{' '}
                 {review.product.deleted
                   ? `${review.product.title} (ลบแล้ว)`
                   : <Link to={`/products/${review.product.id}`}>{review.product.title}</Link>}
