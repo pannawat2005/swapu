@@ -23,6 +23,12 @@ class Review extends Model
         return $this->belongsTo(Rental::class);
     }
 
+    /** มีค่าเมื่อเป็นรีวิวการขาย (รีวิวการเช่าใช้ rental แทน) */
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class)->withTrashed();
+    }
+
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewer_id');

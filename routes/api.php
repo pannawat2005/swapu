@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ConversationController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImageController;
 use App\Http\Controllers\ProfileController;
@@ -48,6 +50,8 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
         Route::get('products', [Admin\ProductController::class, 'index']);
         Route::post('products/{id}/restore', [Admin\ProductController::class, 'restore'])->whereNumber('id');
 
+        Route::get('conversations/{conversation}', [Admin\ConversationController::class, 'show']);
+
         Route::get('reports', [Admin\ReportController::class, 'index']);
         Route::post('reports/{report}/resolve', [Admin\ReportController::class, 'resolve']);
         Route::post('reports/{report}/dismiss', [Admin\ReportController::class, 'dismiss']);
@@ -67,6 +71,10 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
     Route::get('my/rentals', [RentalController::class, 'mine']);
     Route::get('my/rental-requests', [RentalController::class, 'incoming']);
     Route::get('rentals/{rental}', [RentalController::class, 'show']);
+    Route::get('conversations', [ConversationController::class, 'index']);
+    Route::get('conversations/{conversation}', [ConversationController::class, 'show']);
+    Route::get('conversations/{conversation}/messages', [MessageController::class, 'index']);
+    Route::get('messages/{message}/file', [MessageController::class, 'file']);
     Route::get('users/{user}', [UserProfileController::class, 'show']);
     Route::get('users/{user}/reviews', [UserProfileController::class, 'reviews']);
 
@@ -74,6 +82,11 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
         Route::put('products/{product}/wishlist', [WishlistController::class, 'store']);
         Route::delete('products/{product}/wishlist', [WishlistController::class, 'destroy']);
 
+        Route::post('products/{product}/conversations', [ConversationController::class, 'store']);
+        Route::post('conversations/{conversation}/sell', [ConversationController::class, 'sell']);
+        Route::post('conversations/{conversation}/messages', [MessageController::class, 'store'])->middleware('throttle:40,1');
+        Route::post('messages/{message}/confirm', [MessageController::class, 'confirm']);
+        Route::post('products/{product}/review', [ReviewController::class, 'storeForProduct']);
         Route::post('rentals/{rental}/review', [ReviewController::class, 'store']);
         Route::post('reports', [ReportController::class, 'store']);
         Route::post('products/{product}/rentals/quote', [RentalController::class, 'quote']);

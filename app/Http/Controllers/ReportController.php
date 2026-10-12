@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\ReportReason;
 use App\Enums\ReportStatus;
+use App\Models\Conversation;
 use App\Models\Product;
 use App\Models\Report;
 use App\Models\User;
@@ -18,7 +19,7 @@ class ReportController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'target_type' => ['required', Rule::in(['product', 'user'])],
+            'target_type' => ['required', Rule::in(['product', 'user', 'conversation'])],
             'target_id' => ['required', 'integer'],
             'reason' => ['required', Rule::enum(ReportReason::class)],
             'details' => [
@@ -37,7 +38,14 @@ class ReportController extends Controller
         $type = $data['target_type'];
         $targetId = (int) $data['target_id'];
 
-        if ($type === 'product') {
+        if ($type === 'conversation') {
+            // รายงานการสนทนาได้เฉพาะผู้ที่อยู่ในห้อง (การรายงานคือสิ่งที่เปิดทางให้แอดมินอ่านห้องนั้น)
+            $conversation = Conversation::with('product')->find($targetId);
+            if (! $conversation || ! $conversation->isParticipant($user)) {
+                throw ValidationException::withMessages(['target_id' => 'ไม่พบห้องแชทนี้']);
+            }
+            $ownerId = null; // รายงานการสนทนาของตัวเองในห้องที่ตัวเองอยู่ได้ ไม่มีกรณีรายงานตัวเอง
+        } elseif ($type === 'product') {
             $product = Product::find($targetId)
                 ?? throw ValidationException::withMessages(['target_id' => 'ไม่พบประกาศนี้']);
             $ownerId = $product->user_id;

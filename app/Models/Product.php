@@ -44,6 +44,12 @@ class Product extends Model
         return $this->hasMany(ProductImage::class)->orderBy('position');
     }
 
+    /** ผู้ซื้อที่ผู้ขายกด "ขายให้คนนี้" (มีค่าเมื่อสินค้าขายแล้ว) */
+    public function buyer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'buyer_id');
+    }
+
     public function wishlistedBy(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'wishlists')->withTimestamps();

@@ -42,24 +42,28 @@ class UserProfileController extends Controller
         $this->ensureVisible($request, $user);
 
         $reviews = Review::where('reviewee_id', $user->id)
-            ->with(['reviewer:id,name', 'rental.product'])
+            ->with(['reviewer:id,name', 'rental.product', 'product'])
             ->latest('id')
             ->paginate(10);
 
-        return response()->json($reviews->through(fn (Review $r) => [
-            'id' => $r->id,
-            'rating' => $r->rating,
-            'comment' => $r->comment,
-            'created_at' => $r->created_at,
-            'reviewer' => ['id' => $r->reviewer->id, 'name' => $r->reviewer->name],
-            // reviewer เป็นผู้เช่าหรือเจ้าของ (ให้ผู้อ่านรู้บริบทของรีวิว)
-            'reviewer_role' => $r->reviewer_id === $r->rental->renter_id ? 'renter' : 'owner',
-            'product' => [
-                'id' => $r->rental->product->id,
-                'title' => $r->rental->product->title,
-                'deleted' => $r->rental->product->trashed(),
-            ],
-        ]));
+        return response()->json($reviews->through(function (Review $r) {
+            // รีวิวการเช่าอ้าง rental รีวิวการขายอ้าง product ตรงๆ
+            $product = $r->rental ? $r->rental->product : $r->product;
+            $role = $r->rental
+                ? ($r->reviewer_id === $r->rental->renter_id ? 'renter' : 'owner')
+                : ($r->reviewer_id === $product->user_id ? 'seller' : 'buyer');
+
+            return [
+                'id' => $r->id,
+                'rating' => $r->rating,
+                'comment' => $r->comment,
+                'created_at' => $r->created_at,
+                'reviewer' => ['id' => $r->reviewer->id, 'name' => $r->reviewer->name],
+                // บทบาทของผู้รีวิว: renter/owner (เช่า) หรือ buyer/seller (ขาย) ให้ผู้อ่านรู้บริบท
+                'reviewer_role' => $role,
+                'product' => ['id' => $product->id, 'title' => $product->title, 'deleted' => $product->trashed()],
+            ];
+        }));
     }
 
     private function ensureVisible(Request $request, User $user): void

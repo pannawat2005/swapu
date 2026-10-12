@@ -63,6 +63,11 @@ class ProductController extends Controller
         $type = ProductType::tryFrom($request->input('type', '')) ?? $product->type;
         $product->update($this->normalized($request->validated(), $type));
 
+        // เปลี่ยนสถานะกลับเป็นไม่ปิด = ยกเลิกการขาย ผู้ซื้อที่บันทึกไว้ต้องถูกล้าง
+        if ($request->has('status') && $product->status !== ProductStatus::Closed && $product->buyer_id !== null) {
+            $product->forceFill(['buyer_id' => null])->save();
+        }
+
         $product->load(self::RELATIONS);
 
         return new ProductResource($this->withWishlisted($product, $request->user()));

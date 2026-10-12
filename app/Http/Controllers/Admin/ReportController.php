@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Conversation;
 use App\Models\Product;
 use App\Models\Report;
 use App\Models\User;
@@ -78,6 +79,27 @@ class ReportController extends Controller
                     'name' => $product->owner->name,
                     'email' => $product->owner->email,
                 ] : null,
+            ];
+        } elseif ($r->target_type === 'conversation') {
+            $conversation = Conversation::with(['product', 'buyer:id,name,email'])->find($r->target_id);
+            $seller = $conversation ? User::find($conversation->product->user_id) : null;
+            $target = [
+                'type' => 'conversation',
+                'id' => $r->target_id,
+                'label' => $conversation ? 'แชทเรื่อง "' . $conversation->product->title . '"' : '(ไม่พบห้องแชท)',
+                'missing' => $conversation === null,
+                // ผู้ร่วมสนทนาทั้งสองฝ่าย (ให้แอดมินเลือกดำเนินการกับฝ่ายที่ทำผิด)
+                'participants' => $conversation ? collect([
+                    ['role' => 'buyer', 'user' => $conversation->buyer],
+                    ['role' => 'seller', 'user' => $seller],
+                ])->filter(fn ($p) => $p['user'])->map(fn ($p) => [
+                    'role' => $p['role'],
+                    'id' => $p['user']->id,
+                    'name' => $p['user']->name,
+                    'email' => $p['user']->email,
+                    'suspended' => $p['user']->isSuspended(),
+                    'is_admin' => $p['user']->isAdmin(),
+                ])->values()->all() : [],
             ];
         } else {
             $user = User::find($r->target_id);

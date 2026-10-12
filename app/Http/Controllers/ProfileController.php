@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\RentalStatus;
+use App\Models\Message;
 use App\Models\Product;
 use App\Models\Rental;
 use App\Models\Report;
@@ -47,11 +48,28 @@ class ProfileController extends Controller
                 ->count(),
         ];
 
+        $summary['unread_messages'] = $this->unreadMessages($request->user()->id);
+
         // แอดมินเห็นจำนวนรายงานที่รอตรวจสอบด้วย
         if ($request->user()->isAdmin()) {
             $summary['open_reports'] = Report::where('status', ReportStatus::Open->value)->count();
         }
 
         return response()->json($summary);
+    }
+
+    // ข้อความจากอีกฝ่ายที่ยังไม่ได้อ่านในทุกห้องของฉัน (ทั้งฝั่งผู้ซื้อและผู้ขาย)
+    private function unreadMessages(int $userId): int
+    {
+        return Message::query()
+            ->join('conversations', 'conversations.id', '=', 'messages.conversation_id')
+            ->join('products', 'products.id', '=', 'conversations.product_id')
+            ->where('messages.sender_id', '!=', $userId)
+            ->where(fn ($q) => $q
+                ->where(fn ($b) => $b->where('conversations.buyer_id', $userId)
+                    ->whereColumn('messages.id', '>', 'conversations.buyer_read_id'))
+                ->orWhere(fn ($s) => $s->where('products.user_id', $userId)
+                    ->whereColumn('messages.id', '>', 'conversations.seller_read_id')))
+            ->count();
     }
 }

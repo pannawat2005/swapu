@@ -35,7 +35,33 @@ class ProductDetailResource extends ProductResource
             'rating_count' => $stats['count'],
         ];
 
+        $data['deal'] = $this->dealFor($request->user());
+
         return $data;
+    }
+
+    /**
+     * การขายที่ผู้ขายกด "ขายให้คนนี้" แล้ว: ให้ผู้ซื้อและผู้ขายเห็นปุ่มรีวิวกัน (คนอื่นไม่เห็น)
+     */
+    private function dealFor(User $viewer): ?array
+    {
+        if ($this->type !== ProductType::Sale || $this->buyer_id === null) {
+            return null;
+        }
+        $isSeller = $viewer->id === $this->user_id;
+        if (! $isSeller && $viewer->id !== $this->buyer_id) {
+            return null;
+        }
+
+        $mine = Review::where('product_id', $this->id)->where('reviewer_id', $viewer->id)->first();
+        $counterpart = $isSeller ? User::find($this->buyer_id) : $this->owner;
+
+        return [
+            'counterpart' => ['id' => $counterpart->id, 'name' => $counterpart->name],
+            'my_role' => $isSeller ? 'seller' : 'buyer',
+            'can_review' => $mine === null,
+            'my_review' => $mine ? ['rating' => $mine->rating, 'comment' => $mine->comment] : null,
+        ];
     }
 
     private function contactVisibleTo(User $viewer): bool
