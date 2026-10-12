@@ -41,6 +41,7 @@ export default function Layout() {
             <NavLink to="/" end>ตลาด</NavLink>
             <NavLink to="/my-products">ประกาศของฉัน</NavLink>
             <NavLink to="/wishlist">ที่บันทึกไว้</NavLink>
+            {user.role === 'admin' && <NavLink to="/admin">จัดการระบบ</NavLink>}
             <NavLink to="/rentals">
               การเช่า
               {pending > 0 && (

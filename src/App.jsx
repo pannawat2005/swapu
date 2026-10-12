@@ -1,6 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import AdminRoute from './auth/AdminRoute'
 import ProtectedRoute from './auth/ProtectedRoute'
 import Layout from './components/Layout'
+import AdminCategories from './pages/admin/AdminCategories'
+import AdminDashboard from './pages/admin/AdminDashboard'
+import AdminLayout from './pages/admin/AdminLayout'
+import AdminProducts from './pages/admin/AdminProducts'
+import AdminUsers from './pages/admin/AdminUsers'
 import LoginPage from './pages/LoginPage'
 import MyProductsPage from './pages/MyProductsPage'
 import ProductDetailPage from './pages/ProductDetailPage'
@@ -25,6 +31,15 @@ export default function App() {
           <Route path="rentals" element={<RentalsPage />} />
           <Route path="wishlist" element={<WishlistPage />} />
           <Route path="profile" element={<ProfilePage />} />
+
+          <Route element={<AdminRoute />}>
+            <Route path="admin" element={<AdminLayout />}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="products" element={<AdminProducts />} />
+              <Route path="categories" element={<AdminCategories />} />
+            </Route>
+          </Route>
         </Route>
       </Route>
 
