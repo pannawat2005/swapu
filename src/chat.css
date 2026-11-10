@@ -1,0 +1,126 @@
+/* หน้าแชทสองคอลัมน์ (md ขึ้นไป) / มือถือทีละหน้า — แยกไฟล์ โหลดหลังสุด ใช้ตัวแปรสีธีมเดิม
+   ห้ามแตะ .chat / .chat-log ใน market.css เพราะหน้าแอดมินอ่านห้องที่ถูกรายงานยังใช้ชุดเดิม */
+:root,
+:root[data-theme='light'] {
+  --nav-h: 60px;
+  --info-bg: #e0f2fe;
+  --info-fg: #075985;
+  --info-line: #bae6fd;
+}
+:root[data-theme='dark'] {
+  --info-bg: rgb(56 189 248 / 0.12);
+  --info-fg: #7dd3fc;
+  --info-line: rgb(56 189 248 / 0.35);
+}
+@media (max-width: 1100px) { :root { --nav-h: 104px; } }
+
+/* หน้าแชทใช้เต็มความสูงจอ: ตัดระยะขอบหน้าและซ่อน footer */
+.page:has(.chat-shell) { padding-top: 12px; padding-bottom: 12px; }
+.page:has(.chat-shell) + .site-footer { display: none; }
+
+.chat-shell { display: grid; grid-template-columns: 320px minmax(0, 1fr); height: calc(100dvh - var(--nav-h) - 24px); min-height: 460px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px -22px rgb(var(--shadow-rgb) / 0.4); }
+
+/* ---------- รายการห้อง ---------- */
+.cs-list { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+.cs-list-head { padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); }
+.cs-title { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--ink); }
+.cs-search { padding: 9px 14px; font-size: 0.92rem; border-radius: 999px; }
+.cs-note { margin: 12px 16px; }
+.cs-empty { padding: 28px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--muted); }
+.cs-empty p { margin: 0; }
+.cs-rooms { list-style: none; margin: 0; padding: 6px; overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2px; }
+.cs-room { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 14px; color: inherit; text-decoration: none; border: 1px solid transparent; transition: background-color 0.15s; }
+.cs-room:hover { background: var(--card-hover); }
+.cs-room:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
+.cs-room.is-active { background: var(--primary-soft); border-color: rgb(var(--glow-rgb) / 0.3); }
+.cs-thumb { flex: none; width: 48px; height: 48px; border-radius: 12px; object-fit: cover; background: var(--field); display: block; }
+.cs-room-main { flex: 1; min-width: 0; }
+.cs-room-top { display: flex; align-items: baseline; gap: 8px; }
+.cs-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.cs-time { flex: none; font-size: 0.75rem; color: var(--faint); }
+.cs-product-line, .cs-preview { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-product-line { font-size: 0.78rem; color: var(--faint); }
+.cs-preview { font-size: 0.88rem; color: var(--muted); }
+.cs-room.has-unread .cs-preview { color: var(--ink); font-weight: 600; }
+.cs-room.has-unread .cs-name { font-weight: 700; }
+.cs-dot { flex: none; width: 10px; height: 10px; border-radius: 999px; background: var(--primary); box-shadow: 0 0 0 3px rgb(var(--glow-rgb) / 0.2); }
+
+/* ---------- บทสนทนา ---------- */
+.cs-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.cs-placeholder { margin: auto; padding: 24px; max-width: 360px; text-align: center; color: var(--muted); display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.cs-placeholder p { margin: 0; }
+
+.cs-head { flex: none; display: flex; align-items: center; gap: 10px 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.cs-back { display: none; width: 36px; height: 36px; place-items: center; border-radius: 999px; font-size: 1.6rem; line-height: 1; color: var(--ink); text-decoration: none; }
+.cs-back:hover { background: var(--primary-soft); }
+.cs-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cs-who-name { font-weight: 700; color: var(--ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-who-name:hover { text-decoration: underline; }
+.cs-product { margin-left: auto; display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 340px; padding: 6px 12px 6px 6px; border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; background: var(--field); }
+.cs-product:hover { border-color: var(--primary); }
+.cs-product:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cs-product-gone { padding: 8px 12px; color: var(--muted); }
+.cs-product-img { flex: none; width: 40px; height: 40px; border-radius: 10px; object-fit: cover; display: block; }
+.cs-product-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.cs-product-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; color: var(--ink); }
+.cs-product-text .card-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-sell { flex: none; padding: 8px 14px; font-size: 0.88rem; }
+
+.icon-btn { position: relative; flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+.icon-btn:hover { color: var(--primary-text); border-color: var(--primary); }
+.icon-btn:focus-visible, .icon-btn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
+.cs-icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn svg.cs-icon { fill: none; }
+
+/* แถบเตือนสีฟ้าอ่อน 1 บรรทัด */
+.cs-tip { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 14px; font-size: 0.82rem; color: var(--info-fg); background: var(--info-bg); border-bottom: 1px solid var(--info-line); }
+.cs-tip .cs-icon { flex: none; width: 17px; height: 17px; }
+.cs-tip span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-tip-close { flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; font-size: 0.8rem; }
+.cs-tip-close:hover { background: rgb(0 0 0 / 0.08); }
+.cs-tip-close:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.cs-panel { flex: none; display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--card); }
+.cs-panel .report { flex: 1; min-width: 0; }
+.cs-main .chat-banner { flex: none; }
+
+/* ข้อความ */
+.cs-log { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--field); }
+.day-sep { align-self: center; margin: 6px 0 2px; }
+.day-sep span { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--chip-bg); color: var(--chip-fg); font-size: 0.75rem; font-weight: 500; }
+.cs-empty-room { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.quick-replies { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.quick-replies .chip:disabled { opacity: 0.6; cursor: default; }
+.cs-main .bubble-row.is-mine .bubble-time { opacity: 1; }
+
+/* ช่องพิมพ์แถบเดียว */
+.cs-composer { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 12px; border-top: 1px solid var(--line); background: var(--card); }
+.cs-composer .msg { min-height: 0; margin: 0; }
+.cs-composer .chat-attachment { margin: 0; }
+.cs-bar { display: flex; align-items: flex-end; gap: 8px; }
+.cs-attach { width: 44px; height: 44px; }
+.cs-attach input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.cs-input { flex: 1; min-width: 0; min-height: 44px; padding: 10px 16px; line-height: 1.5; font-size: 0.97rem; border-radius: 22px; resize: none; overflow-y: auto; }
+.cs-send { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px; background: var(--primary-grad); color: #fff; cursor: pointer; box-shadow: 0 6px 16px -8px rgb(var(--glow-rgb) / 0.7); transition: filter 0.15s, transform 0.1s; }
+.cs-send:hover:not(:disabled) { filter: brightness(1.08); }
+.cs-send:active:not(:disabled) { transform: translateY(1px); }
+.cs-send:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cs-send:disabled { background: var(--primary-disabled); box-shadow: none; cursor: not-allowed; }
+.cs-send .cs-icon { fill: currentColor; stroke: currentColor; stroke-width: 1.2; }
+.cs-blocked { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--card); color: var(--muted); font-size: 0.92rem; }
+
+/* มือถือ: แสดงทีละหน้า */
+@media (max-width: 767px) {
+  .chat-shell { grid-template-columns: minmax(0, 1fr); border-radius: 16px; }
+  .chat-shell.has-room .cs-list { display: none; }
+  .chat-shell:not(.has-room) .cs-main { display: none; }
+  .cs-list { border-right: 0; }
+  .cs-back { display: grid; }
+  .cs-head { gap: 8px; }
+  .cs-product { order: 5; margin-left: 0; flex: 1 1 100%; max-width: none; }
+  .cs-sell { order: 6; flex: 1 1 100%; }
+  .cs-log { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-room, .icon-btn, .cs-send { transition: none; }
+}

@@ -11,7 +11,7 @@ export default function AdminConversation() {
   if (loading) return <p className="page-sub">กำลังโหลด…</p>
   if (status === 403) {
     return (
-      <div className="empty">
+      <div className="empty empty-chat">
         <p className="empty-title">เปิดดูห้องแชทนี้ไม่ได้</p>
         <p>แอดมินอ่านได้เฉพาะแชทที่มีผู้ใช้กดรายงาน</p>
         <Link to="/admin/reports" className="btn btn-primary">กลับไปหน้ารายงาน</Link>

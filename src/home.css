@@ -1,0 +1,52 @@
+/* หน้าตลาดแบบเต็มกว้าง: container 1280px (เท่า max-w-7xl), grid 2/3/4/5 คอลัมน์, chip หมวดหมู่,
+   แถว "ลงใหม่วันนี้", footer แยกไฟล์ โหลดหลัง market.css โดยไม่แก้ไฟล์นั้น */
+.shell { display: flex; flex-direction: column; }
+.page { width: 100%; max-width: 1280px; flex: 1 0 auto; }
+
+/* grid การ์ด: มือถือ 2 → md 3 → lg 4 → 2xl 5 */
+.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 768px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; } }
+@media (min-width: 1536px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+/* แถบค้นหา: หมวดหมู่ย้ายไปเป็น chip แล้ว เหลือ ประเภท + เรียง + ปุ่ม */
+.toolbar { grid-template-columns: 1fr repeat(2, minmax(130px, 170px)) auto; margin-bottom: 14px; }
+
+/* chip หมวดหมู่ เลื่อนแนวนอนได้ */
+.chips { display: flex; gap: 8px; margin-bottom: 22px; padding: 2px 2px 6px; overflow-x: auto; scrollbar-width: thin; }
+.chip { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; font: inherit; font-size: 0.9rem; font-weight: 500; white-space: nowrap; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s; }
+.chip:hover { color: var(--ink); border-color: var(--accent); }
+.chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.chip.is-active { color: #fff; border-color: transparent; background-image: var(--primary-grad); box-shadow: 0 6px 18px -8px rgb(var(--glow-rgb) / 0.6); }
+.chip-icon { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* หัวข้อส่วน + แถวการ์ดเลื่อนแนวนอน */
+.section-title { margin: 0 0 12px; font-size: 1.15rem; font-weight: 700; color: var(--ink); }
+.fresh { margin-bottom: 30px; }
+.hscroll { display: flex; gap: 14px; padding: 4px 2px 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.hscroll-item { flex: none; width: 200px; display: flex; scroll-snap-align: start; }
+.hscroll-item .card-wrap { flex: 1; min-width: 0; }
+@media (min-width: 1024px) { .hscroll-item { width: 220px; } }
+
+/* footer */
+.site-footer { flex: none; margin-top: 24px; padding: 28px 20px 24px; border-top: 1px solid var(--line); background: var(--card); }
+.site-footer-inner { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; }
+.footer-tag { margin: 0; color: var(--muted); font-size: 0.9rem; flex: 1 1 220px; }
+.footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+.footer-links a { color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+.footer-links a:hover { color: var(--primary-hover); text-decoration: underline; }
+.footer-links a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.footer-copy { max-width: 1280px; margin: 16px auto 0; color: var(--faint); font-size: 0.8rem; }
+
+/* หน้า ช่วยเหลือ/กฎ/ติดต่อ */
+.static-page { max-width: 720px; display: flex; flex-direction: column; gap: 18px; line-height: 1.7; }
+.static-page p { margin: 4px 0 0; color: var(--ink); }
+.static-page a { color: var(--primary-hover); }
+
+@media (max-width: 860px) {
+  .toolbar { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .site-footer { padding: 22px 14px 20px; }
+  .hscroll-item { width: 168px; }
+}

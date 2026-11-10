@@ -79,7 +79,7 @@ function Profile({ id }) {
         {p.products.length === 0
           ? <p className="page-sub">ตอนนี้ยังไม่มีสินค้าที่ว่าง</p>
           : (
-            <div className="grid">
+            <div className="shop-grid">
               {p.products.map((product) => <ProductCard key={product.id} product={product} />)}
             </div>
           )}

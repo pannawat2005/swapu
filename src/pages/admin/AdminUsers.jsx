@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import api, { errorMessage, fieldErrors } from '../../api'
 import { useApi } from '../../useApi'
-import { dateText } from '../../utils'
+import { dateText, shortThaiDate } from '../../utils'
 
 export default function AdminUsers() {
   const [params, setParams] = useSearchParams()
@@ -63,31 +63,40 @@ export default function AdminUsers() {
           <option value="admin">แอดมิน</option>
         </select>
         <button className="btn btn-primary" type="submit">ค้นหา</button>
+        {[...params.keys()].some((k) => k !== 'page') && (
+          <button className="btn btn-ghost" type="button" onClick={() => { setQ(''); setParams(new URLSearchParams()) }}>ล้างตัวกรอง</button>
+        )}
       </form>
 
       {(error || actionError) && <p className="notice notice-error" role="alert">{actionError || error}</p>}
       {loading && !data && <p className="page-sub">กำลังโหลด…</p>}
-      {data && users.length === 0 && <div className="empty"><p className="empty-title">ไม่พบผู้ใช้</p></div>}
+      {data && users.length === 0 && <div className="empty empty-users"><p className="empty-title">ไม่พบผู้ใช้</p><p>ลองเปลี่ยนคำค้นหาหรือตัวกรองสถานะ</p></div>}
 
       {users.length > 0 && (
         <>
           <p className="result-count">ทั้งหมด {data.total.toLocaleString('th-TH')} คน</p>
           <div className="table-wrap">
-            <table className="table">
+            <table className="table table-admin">
               <thead>
-                <tr><th>ชื่อ</th><th>อีเมล</th><th>ประกาศ</th><th>เช่า</th><th>เครดิต</th><th>สมัครเมื่อ</th><th>สถานะ</th><th><span className="sr-only">จัดการ</span></th></tr>
+                <tr><th>ชื่อ</th><th className="col-email">อีเมล</th><th>ประกาศ</th><th>เช่า</th><th>เครดิต</th><th>สมัครเมื่อ</th><th>สถานะ</th><th><span className="sr-only">จัดการ</span></th></tr>
               </thead>
               <tbody>
                 {users.map((user) => (
                   <tr key={user.id}>
-                    <td data-label="ชื่อ"><strong>{user.name}</strong></td>
-                    <td data-label="อีเมล" className="cell-email">{user.email}</td>
+                    <td data-label="ชื่อ">
+                      <div className="cell-stack">
+                        <strong className="cell-clip" title={user.name}>{user.name}</strong>
+                        {/* จอแคบซ่อนคอลัมน์อีเมล แล้วแสดงใต้ชื่อแทน */}
+                        <span className="cell-clip card-meta email-under" title={user.email}>{user.email}</span>
+                      </div>
+                    </td>
+                    <td data-label="อีเมล" className="cell-email col-email"><span className="cell-clip" title={user.email}>{user.email}</span></td>
                     <td data-label="ประกาศ">{user.products_count}</td>
                     <td data-label="เช่า">{user.rentals_count}</td>
                     <td data-label="เครดิต">{user.role === 'admin' ? '—' : user.credits}</td>
-                    <td data-label="สมัครเมื่อ">{dateText(user.created_at)}</td>
+                    <td data-label="สมัครเมื่อ" className="cell-date" title={dateText(user.created_at)}>{shortThaiDate(user.created_at)}</td>
                     <td data-label="สถานะ">
-                      {user.role === 'admin' && <span className="badge badge-rent">แอดมิน</span>}{' '}
+                      {user.role === 'admin' && <span className="badge badge-warn">แอดมิน</span>}{' '}
                       {user.suspended_at
                         ? <span className="badge badge-danger">ถูกระงับ</span>
                         : <span className="badge badge-ok">ปกติ</span>}

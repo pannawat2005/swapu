@@ -10,8 +10,9 @@ const REASONS = [
 ]
 
 // ปุ่มรายงานปัญหา กดแล้วเปิดแบบฟอร์มสั้นๆ ใต้ปุ่ม (targetType: 'product' | 'user')
-export default function ReportButton({ targetType, targetId, label }) {
+export default function ReportButton({ targetType, targetId, label, inline = false, onCancel }) {
   const [open, setOpen] = useState(false)
+  const shown = inline || open
   const [reason, setReason] = useState('')
   const [details, setDetails] = useState('')
   const [errors, setErrors] = useState({})
@@ -47,11 +48,13 @@ export default function ReportButton({ targetType, targetId, label }) {
 
   return (
     <div className="report">
-      <button type="button" className="link report-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {label}
-      </button>
+      {!inline && (
+        <button type="button" className="link report-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {label}
+        </button>
+      )}
 
-      {open && (
+      {shown && (
         <form className="report-form" onSubmit={submit} noValidate>
           <label className="field-label" htmlFor={`reason-${targetType}-${targetId}`}>เหตุผล</label>
           <select
@@ -87,7 +90,7 @@ export default function ReportButton({ targetType, targetId, label }) {
             <button className="btn btn-danger" type="submit" disabled={busy}>
               {busy ? 'กำลังส่ง…' : 'ส่งรายงาน'}
             </button>
-            <button className="btn btn-ghost" type="button" onClick={() => setOpen(false)}>ยกเลิก</button>
+            <button className="btn btn-ghost" type="button" onClick={() => (inline ? onCancel?.() : setOpen(false))}>ยกเลิก</button>
           </div>
           <p className="card-meta">ผู้ถูกรายงานจะไม่เห็นว่าใครรายงาน เฉพาะผู้ดูแลระบบ</p>
         </form>

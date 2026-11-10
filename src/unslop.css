@@ -1,0 +1,127 @@
+/* unslop: ลดลายเซ็น "UI สร้างด้วย AI" แบบเบา (ตัดแสงเรืองและไล่สี, พื้นผิวเป็นเทากลาง, น้ำหนักตัวอักษรไม่เกิน 600)
+   ไฟล์นี้ต้อง import หลังสุดใน main.jsx และเขียนทับ market.css โดยไม่แก้ไฟล์นั้น
+   หลักการจาก SKILL/unslop-main (CC BY 4.0, Damir Sokolovsky) */
+
+:root,
+:root[data-theme='light'] {
+  --bg: #f5f5f7;
+  --bg-glow-1: transparent;
+  --bg-glow-2: transparent;
+  --bg-glow-3: transparent;
+  --card-hover: #f9f9fb;
+  --field: #f0f0f3;
+  --line: #e3e3e9;
+  --line-strong: #cbcbd5;
+  --ink: #17181f;
+  --muted: #545666;
+  --faint: #626474;
+  --chip-bg: #eeeef2;
+  --chip-fg: #4a4c5c;
+  --star-off: #dcdce4;
+  --day-past: #b4b6c4;
+  --primary-grad: linear-gradient(#4f46e5, #4f46e5);
+  --primary-grad-hover: linear-gradient(#4338ca, #4338ca);
+  --glow-rgb: 22 24 31; /* เงาทั้งเว็บใช้ค่านี้: กลายเป็นเงากลาง ไม่มีสีม่วง */
+  --ring-rgb: 79 70 229; /* สีวงโฟกัสและการเลือกข้อความ */
+  --nav-bg: rgb(255 255 255 / 0.86);
+}
+
+:root[data-theme='dark'] {
+  --bg: #0f1014;
+  --bg-glow-1: transparent;
+  --bg-glow-2: transparent;
+  --bg-glow-3: transparent;
+  --card: #17181d;
+  --card-hover: #1d1f26;
+  --field: #121317;
+  --line: #272830;
+  --line-strong: #3a3c48;
+  --ink: #ececf1;
+  --muted: #aeb0bf;
+  --faint: #8f91a2;
+  --primary-grad: linear-gradient(#5b52f0, #5b52f0);
+  --primary-grad-hover: linear-gradient(#6a62ff, #6a62ff);
+  --glow-rgb: 0 0 0;
+  --ring-rgb: 123 121 255;
+  --nav-bg: rgb(15 16 20 / 0.82);
+}
+
+body { background-image: none; }
+::selection { background: rgb(var(--ring-rgb) / 0.25); }
+.field:focus-visible { box-shadow: 0 0 0 3px rgb(var(--ring-rgb) / 0.25); }
+
+/* หน้า login: ไม่มีลูกแก้วเรืองแสง และการ์ดเป็นพื้นทึบ */
+.frame::before,
+.frame::after { display: none; }
+.center { background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* หัวข้อเป็นสีทึบ ไม่ไล่สี */
+.title,
+.promo-title {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+  color: var(--ink);
+}
+.stat-new .stat-n { text-shadow: none; }
+
+/* การ์ดสินค้า: ไม่ยกตัว ไม่มีเงาสี เปลี่ยนแค่ขอบ */
+.card:hover { transform: none; border-color: var(--line-strong); box-shadow: 0 2px 10px rgb(var(--shadow-rgb) / 0.08); }
+
+/* ตัวหนาทั้งเว็บไม่เกิน 600 (ฟอนต์โหลด 400/500/600) */
+b, strong, th, h1, h2, h3, h4, h5, h6 { font-weight: 600; }
+
+.title,
+.field.otp,
+.btn-primary,
+.admin-side-title,
+.todo-n,
+.todo-clear,
+.kpi-n,
+.panel-title,
+.cs-title,
+.cs-room.has-unread .cs-name,
+.cs-who-name,
+.price,
+.chip.is-active,
+.cal-day.is-start,
+.cal-day.is-end,
+.section-title,
+h1,
+h2,
+h3,
+.otp-cell,
+.login-headline,
+.brand,
+.btn.btn-primary,
+.page-title,
+.empty-title,
+.manage-title,
+.cal-day.is-selected,
+.quote-total dd,
+.contact-value,
+.nav-badge,
+.admin-badge,
+.stat-title,
+.stat-n,
+.avatar,
+.bubble-sender,
+.bubble-tag,
+.bubble-ok,
+.credit-chip,
+.balance-n,
+.package-name,
+.package-credits,
+.package-price,
+.ledger,
+.pay-amount,
+.cost-box a,
+.expiry.is-expired,
+.promo-title,
+.avatar-btn,
+.pd-title,
+.user-avatar,
+.seller-name,
+.safety-title
+ { font-weight: 600; }

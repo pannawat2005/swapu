@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import api, { errorMessage, fieldErrors } from '../api'
 import { useAuth } from '../auth/authContext'
+import Avatar from '../components/Avatar'
 
 export default function ProfilePage() {
   const { user, updateUser } = useAuth()
@@ -33,12 +35,30 @@ export default function ProfilePage() {
 
   return (
     <>
-      <h1 className="page-title">โปรไฟล์ของฉัน</h1>
-      <p className="page-sub">ข้อมูลที่ผู้ซื้อและผู้เช่าจะเห็น</p>
+      <div className="page-head">
+        <h1 className="page-title">โปรไฟล์ของฉัน</h1>
+        <p className="page-sub">ข้อมูลที่ผู้ซื้อและผู้เช่าจะเห็น</p>
+      </div>
+
+      <div className="form-layout form-layout-left">
+      <aside className="me-card" aria-label="บัญชีของฉัน">
+        <div className="me-cover" aria-hidden="true" />
+        <Avatar name={user.name} size={76} />
+        <p className="me-name">{user.name}</p>
+        <p className="me-email">{user.email}</p>
+        {user.role !== 'admin' && (
+          <p className="me-credits"><strong>{user.credits ?? 0}</strong> เครดิต</p>
+        )}
+        <nav className="me-links" aria-label="ทางลัด">
+          <Link to={`/users/${user.id}`}>ดูโปรไฟล์สาธารณะ</Link>
+          <Link to="/my-products">ประกาศของฉัน</Link>
+          <Link to="/credits">เครดิตและประวัติ</Link>
+        </nav>
+      </aside>
 
       <form className="form" onSubmit={onSubmit} noValidate>
         <div className="form-field">
-          <label className="field-label" htmlFor="email">อีเมลนักศึกษา</label>
+          <label className="field-label" htmlFor="email">อีเมลที่ใช้เข้าสู่ระบบ</label>
           <input id="email" className="field" value={user.email} readOnly />
         </div>
 
@@ -71,6 +91,7 @@ export default function ProfilePage() {
           {busy ? 'กำลังบันทึก…' : 'บันทึก'}
         </button>
       </form>
+      </div>
     </>
   )
 }

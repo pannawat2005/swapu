@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import api, { errorMessage, fieldErrors } from '../api'
 import { useAuth } from '../auth/authContext'
+import Avatar from '../components/Avatar'
+import ImageLightbox from '../components/ImageLightbox'
+import ProductCard from '../components/ProductCard'
 import RentalBooking from '../components/RentalBooking'
 import ReportButton from '../components/ReportButton'
 import ReviewForm from '../components/ReviewForm'
@@ -9,7 +12,7 @@ import { Stars } from '../components/Stars'
 import WishlistButton from '../components/WishlistButton'
 import { startChat } from '../chat'
 import { useApi } from '../useApi'
-import { TYPE_LABEL, baht, dateText, priceText, statusLabel } from '../utils'
+import { CONDITION_LABEL, TYPE_LABEL, baht, dateText, priceText, statusLabel } from '../utils'
 
 export default function ProductDetailPage() {
   const { id } = useParams()
@@ -22,10 +25,22 @@ function ProductDetail({ id }) {
   const navigate = useNavigate()
   const { data, error, status, loading, reload } = useApi(`/products/${id}`)
   const [selected, setSelected] = useState(0)
+  const [zoom, setZoom] = useState(false)
+  const related = useApi(`/products/${id}/related`)
   const [actionError, setActionError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  if (loading) return <p className="page-sub">กำลังโหลด…</p>
+  if (loading) {
+    return (
+      <div className="pd" aria-busy="true" aria-label="กำลังโหลดสินค้า">
+        <div className="pd-main"><div className="shop-skel pd-skel-img" /></div>
+        <div className="pd-skel-side">
+          <div className="shop-skel pd-skel-head" />
+          <div className="shop-skel pd-skel-card" />
+        </div>
+      </div>
+    )
+  }
   if (status === 404) {
     return (
       <div className="empty">
@@ -83,72 +98,74 @@ function ProductDetail({ id }) {
     }
   }
 
+  const open = product.status !== 'closed' && !product.expired
+  const hasFacts = product.condition || product.pickup_point
+
   return (
     <>
       <Link to="/" className="crumb">← กลับไปตลาด</Link>
 
-      <div className="detail">
-        <section className="gallery" aria-label="รูปสินค้า">
-          {images.length > 0 ? (
-            <>
-              <img className="gallery-main" src={images[selected]?.url} alt={product.title} />
-              {images.length > 1 && (
-                <div className="gallery-thumbs">
-                  {images.map((image, i) => (
-                    <button
-                      key={image.id}
-                      type="button"
-                      className={i === selected ? 'is-active' : ''}
-                      aria-label={`ดูรูปที่ ${i + 1}`}
-                      aria-pressed={i === selected}
-                      onClick={() => setSelected(i)}
-                    >
-                      <img src={image.url} alt="" />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="gallery-main thumb-empty">ไม่มีรูป</div>
-          )}
-        </section>
+      <div className={`pd${!canManage && open ? ' pd-has-bar' : ''}`}>
+        <div className="pd-main">
+          <section className="gallery" aria-label="รูปสินค้า">
+            {images.length > 0 ? (
+              <>
+                <button type="button" className="gallery-zoom" aria-label="ดูรูปเต็มจอ" onClick={() => setZoom(true)}>
+                  <img className="gallery-main" src={images[selected]?.url} alt={product.title} />
+                  <span className="gallery-hint" aria-hidden="true">ดูรูปใหญ่</span>
+                </button>
+                {images.length > 1 && (
+                  <div className="gallery-thumbs">
+                    {images.map((image, i) => (
+                      <button
+                        key={image.id}
+                        type="button"
+                        className={i === selected ? 'is-active' : ''}
+                        aria-label={`ดูรูปที่ ${i + 1}`}
+                        aria-pressed={i === selected}
+                        onClick={() => setSelected(i)}
+                      >
+                        <img src={image.url} alt="" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="gallery-main thumb-empty">ไม่มีรูป</div>
+            )}
+          </section>
 
-        <section className="info">
+          <section className="pd-section" aria-labelledby="pd-desc">
+            <h2 id="pd-desc" className="section-title">รายละเอียดสินค้า</h2>
+            {product.description ? (
+              <p className="desc">{product.description}</p>
+            ) : (
+              <p className="card-meta">ผู้ลงประกาศยังไม่ได้ระบุรายละเอียดเพิ่มเติม</p>
+            )}
+          </section>
+        </div>
+
+        <aside className="pd-side" aria-label="ข้อมูลการซื้อ">
+          <div className="pd-head">
           <div className="badges">
             <span className={`badge badge-${product.type}`}>{TYPE_LABEL[product.type]}</span>
             <span className={`badge ${product.status === 'available' ? 'badge-ok' : 'badge-muted'}`}>
-              {statusLabel(product)}
+              {product.status === 'available' ? (isRent ? 'พร้อมให้เช่า' : 'พร้อมขาย') : statusLabel(product)}
             </span>
             <span className="badge badge-line">{product.category?.name}</span>
           </div>
 
-          <div className="title-row">
-            <h1 className="page-title">{product.title}</h1>
-            {user.id !== product.owner.id && (
-              <WishlistButton productId={product.id} initial={product.wishlisted} withLabel />
-            )}
-          </div>
-          <p className="price price-lg">{priceText(product)}</p>
-          {isRent && (
-            <p className="deposit">เงินมัดจำ {baht(product.deposit)} (ผู้ให้เช่ากำหนด)</p>
+          <h1 className="pd-title">{product.title}</h1>
+          <p className="price price-lg pd-price">{priceText(product)}</p>
+          {isRent && <p className="deposit">เงินมัดจำ {baht(product.deposit)} (ผู้ให้เช่ากำหนด)</p>}
+          {hasFacts && (
+            <ul className="pd-chips" aria-label="ข้อมูลย่อ">
+              {product.condition && <li>{CONDITION_LABEL[product.condition] || product.condition}</li>}
+              {product.pickup_point && <li>นัดรับ: {product.pickup_point}</li>}
+            </ul>
           )}
-
-          {product.description && <p className="desc">{product.description}</p>}
-
-          <dl className="facts">
-            <div>
-              <dt>ผู้ลงประกาศ</dt>
-              <dd>
-                <Link to={`/users/${product.owner.id}`}>{product.owner.name}</Link>
-                <span className="owner-rating"><Stars value={product.owner.rating_avg} count={product.owner.rating_count} /></span>
-              </dd>
-            </div>
-            <div>
-              <dt>ลงเมื่อ</dt>
-              <dd>{dateText(product.created_at)}</dd>
-            </div>
-          </dl>
+          </div>
 
           {product.expired && (
             <p className="notice notice-error" role="status">
@@ -158,6 +175,12 @@ function ProductDetail({ id }) {
           )}
           {product.deal && <DealBox product={product} deal={product.deal} onDone={reload} />}
 
+          {user.id === product.owner.id && (
+            <p className="pd-mine" role="note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" /><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4" /></svg>
+              <span><strong>นี่คือประกาศของคุณ</strong> คนอื่นจะเห็นปุ่มแชท{isRent ? 'และปฏิทินจองเช่า' : ''}แทนส่วนจัดการนี้</span>
+            </p>
+          )}
           {canManage ? (
             <div className="manage">
               <p className="manage-title">จัดการประกาศ</p>
@@ -188,20 +211,69 @@ function ProductDetail({ id }) {
             </div>
           ) : (
             <>
-              {isRent && product.status !== 'closed' && !product.expired && <RentalBooking product={product} />}
-              {product.status !== 'closed' && !product.expired && <StartChat productId={product.id} />}
-              <ContactBox owner={product.owner} />
-              <ReportButton targetType="product" targetId={product.id} label="รายงานประกาศนี้" />
+              {isRent && open && <RentalBooking product={product} />}
+
+              <div className="pd-card">
+                <div className="seller">
+                  <Avatar name={product.owner.name} />
+                  <div className="seller-info">
+                    <Link to={`/users/${product.owner.id}`} className="seller-name">{product.owner.name}</Link>
+                    <Stars value={product.owner.rating_avg} count={product.owner.rating_count} />
+                    <span className="card-meta">ลงประกาศเมื่อ {dateText(product.created_at)}</span>
+                  </div>
+                </div>
+
+                <div className="pd-actions">
+                  {open && <StartChat productId={product.id} isRent={isRent} />}
+                  <WishlistButton className="pd-save" productId={product.id} initial={product.wishlisted} withLabel />
+                </div>
+
+                <ContactNote owner={product.owner} />
+              </div>
+
+              <aside className="safety" aria-label="ข้อแนะนำความปลอดภัย">
+                <p className="safety-title">ข้อแนะนำความปลอดภัย</p>
+                <ul>
+                  <li>นัดรับสินค้าในมหาวิทยาลัย ในที่ที่มีผู้คน</li>
+                  <li>ตรวจสินค้าให้เรียบร้อยก่อนโอนเงิน</li>
+                </ul>
+              </aside>
+
+              <div className="report-quiet">
+                <ReportButton targetType="product" targetId={product.id} label="รายงานประกาศนี้" />
+              </div>
             </>
           )}
-        </section>
+        </aside>
       </div>
+
+      <RelatedRow title="สินค้าอื่นจากผู้ขายคนนี้" products={related.data?.seller} />
+      <RelatedRow title="สินค้าที่คล้ายกัน" products={related.data?.similar} />
+
+      {zoom && images.length > 0 && (
+        <ImageLightbox images={images} index={selected} title={product.title} onClose={() => setZoom(false)} onChange={setSelected} />
+      )}
     </>
   )
 }
 
+function RelatedRow({ title, products }) {
+  const list = products?.data || []
+  if (list.length === 0) return null
+  return (
+    <section className="related" aria-label={title}>
+      <h2 className="section-title">{title}</h2>
+      <div className="shop-grid">
+        {list.map((p) => (
+          <ProductCard key={p.id} product={p} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
 // ปุ่มเริ่มแชท: ห้องผูกกับสินค้าชิ้นนี้ (มีห้องอยู่แล้วก็เปิดห้องเดิม)
-function StartChat({ productId }) {
+function StartChat({ productId, isRent }) {
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -218,13 +290,12 @@ function StartChat({ productId }) {
   }
 
   return (
-    <div className="manage">
-      <button type="button" className="btn btn-primary btn-block" disabled={busy} onClick={go}>
-        {busy ? 'กำลังเปิดห้องแชท…' : 'แชทกับผู้ขาย'}
+    <>
+      <button type="button" className="btn btn-primary pd-chat" disabled={busy} onClick={go}>
+        {busy ? 'กำลังเปิดห้องแชท…' : isRent ? 'แชทกับผู้ให้เช่า' : 'แชทกับผู้ขาย'}
       </button>
-      <p className="card-meta">คุยตกลงราคา สภาพสินค้า นัดรับของในมหาวิทยาลัย และแนบสลิปโอนเงินในห้องแชท</p>
-      {error && <p className="msg error" role="alert">{error}</p>}
-    </div>
+      {error && <p className="msg error pd-actions-error" role="alert">{error}</p>}
+    </>
   )
 }
 
@@ -254,24 +325,17 @@ function DealBox({ product, deal, onDone }) {
   )
 }
 
-function ContactBox({ owner }) {
-  return (
-    <div className="manage contact-box">
-      <p className="manage-title">ช่องทางติดต่อ</p>
-      {owner.contact ? (
-        <>
-          <p className="contact-value">{owner.contact}</p>
-          <p className="card-meta">ติดต่อ {owner.name} เพื่อนัดรับของและตกลงรายละเอียด</p>
-        </>
-      ) : owner.contact_locked ? (
-        <p className="card-meta">
-          ช่องทางติดต่อของเจ้าของจะแสดงเมื่อเจ้าของรับคำขอเช่าของคุณ
-        </p>
-      ) : (
-        <p className="card-meta">
-          {owner.name} ยังไม่ได้ระบุช่องทางติดต่อ (ระบบแชทกำลังพัฒนา)
-        </p>
-      )}
-    </div>
-  )
+// ช่องทางติดต่ออื่นนอกแชท (ถ้าเจ้าของระบุไว้และมีสิทธิ์เห็น) หรือบอกเหตุผลที่ยังไม่เห็น
+function ContactNote({ owner }) {
+  if (owner.contact) {
+    return (
+      <p className="contact-note">
+        ติดต่อช่องทางอื่น: <strong className="contact-value">{owner.contact}</strong>
+      </p>
+    )
+  }
+  if (owner.contact_locked) {
+    return <p className="contact-note card-meta">ช่องทางติดต่อของเจ้าของจะแสดงเมื่อเจ้าของรับคำขอเช่าของคุณ</p>
+  }
+  return null
 }

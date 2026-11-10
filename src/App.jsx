@@ -1,6 +1,8 @@
+import ScrollToTop from './components/ScrollToTop'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AdminRoute from './auth/AdminRoute'
 import ProtectedRoute from './auth/ProtectedRoute'
+import InfoShell from './components/InfoShell'
 import Layout from './components/Layout'
 import AdminAnnouncements from './pages/admin/AdminAnnouncements'
 import AdminCategories from './pages/admin/AdminCategories'
@@ -14,14 +16,16 @@ import AdminProducts from './pages/admin/AdminProducts'
 import AdminReports from './pages/admin/AdminReports'
 import AdminUsers from './pages/admin/AdminUsers'
 import ChatRoomPage from './pages/ChatRoomPage'
-import ChatsPage from './pages/ChatsPage'
+import ChatShell, { ChatPlaceholder } from './pages/ChatsPage'
 import CreditOrderPage from './pages/CreditOrderPage'
 import CreditsPage from './pages/CreditsPage'
 import LoginPage from './pages/LoginPage'
+import NotificationsPage from './pages/NotificationsPage'
 import MyProductsPage from './pages/MyProductsPage'
 import ProductDetailPage from './pages/ProductDetailPage'
 import ProductFormPage from './pages/ProductFormPage'
 import ProductsPage from './pages/ProductsPage'
+import InfoPage from './pages/InfoPage'
 import ProfilePage from './pages/ProfilePage'
 import UserProfilePage from './pages/UserProfilePage'
 import WishlistPage from './pages/WishlistPage'
@@ -29,9 +33,15 @@ import RentalsPage from './pages/RentalsPage'
 
 export default function App() {
   return (
+    <>
+    <ScrollToTop />
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/admin-login" element={<AdminLoginPage />} />
+      <Route path="/admin/login" element={<AdminLoginPage />} />
+      <Route path="/admin-login" element={<Navigate to="/admin/login" replace />} />
+      <Route element={<InfoShell />}>
+        <Route path="/info/:topic" element={<InfoPage />} />
+      </Route>
 
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
@@ -44,8 +54,11 @@ export default function App() {
           <Route path="wishlist" element={<WishlistPage />} />
           <Route path="credits" element={<CreditsPage />} />
           <Route path="credits/orders/:id" element={<CreditOrderPage />} />
-          <Route path="chats" element={<ChatsPage />} />
-          <Route path="chats/:id" element={<ChatRoomPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="chats" element={<ChatShell />}>
+            <Route index element={<ChatPlaceholder />} />
+            <Route path=":id" element={<ChatRoomPage />} />
+          </Route>
           <Route path="profile" element={<ProfilePage />} />
           <Route path="users/:id" element={<UserProfilePage />} />
 
@@ -67,5 +80,6 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   )
 }

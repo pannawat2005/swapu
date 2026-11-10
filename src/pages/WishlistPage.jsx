@@ -17,7 +17,7 @@ export default function WishlistPage() {
       {loading && !data && <p className="page-sub">กำลังโหลด…</p>}
 
       {data && products.length === 0 && (
-        <div className="empty">
+        <div className="empty empty-heart">
           <p className="empty-title">ยังไม่มีสินค้าที่บันทึกไว้</p>
           <p>กดรูปหัวใจที่สินค้าเพื่อเก็บไว้ดูทีหลัง</p>
           <Link to="/" className="btn btn-primary">ไปเลือกสินค้า</Link>
@@ -25,7 +25,7 @@ export default function WishlistPage() {
       )}
 
       {products.length > 0 && (
-        <div className="grid">
+        <div className="shop-grid">
           {products.map((p) => (
             <ProductCard key={p.id} product={p} onWishlistChange={reload} />
           ))}

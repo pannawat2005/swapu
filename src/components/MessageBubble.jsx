@@ -16,7 +16,7 @@ function ChatImage({ path, alt }) {
 }
 
 // showSender: ใช้ตอนแอดมินดูบทสนทนา (ไม่มี "ข้อความของฉัน" จึงต้องบอกว่าใครพูด)
-export default function MessageBubble({ message, showSender = false, onConfirm, busy }) {
+export default function MessageBubble({ message, showSender = false, read = false, onConfirm, busy }) {
   if (message.type === 'system') {
     return <div className="bubble-system">{message.body}</div>
   }
@@ -39,7 +39,7 @@ export default function MessageBubble({ message, showSender = false, onConfirm, 
             ยืนยันว่าได้รับเงินแล้ว
           </button>
         )}
-        <span className="bubble-time">{time(message.created_at)}</span>
+        <span className="bubble-time">{time(message.created_at)}{message.mine && read ? ' · อ่านแล้ว' : ''}</span>
       </div>
     </div>
   )

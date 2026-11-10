@@ -43,6 +43,7 @@ export function useChat(id) {
   const [hasMore, setHasMore] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState('')
+  const [otherReadId, setOtherReadId] = useState(0)
   const lastId = useRef(0)
   const firstId = useRef(0)
 
@@ -75,6 +76,7 @@ export function useChat(id) {
         if (cancelled) return
         setMessages(res.data.data)
         setHasMore(res.data.has_more)
+        setOtherReadId(res.data.other_read_id || 0)
         setLoaded(true)
       })
       .catch((err) => {
@@ -93,6 +95,7 @@ export function useChat(id) {
     try {
       const res = await api.get(`/conversations/${id}/messages`, { params: { after: lastId.current } })
       merge(res.data.data)
+      setOtherReadId(res.data.other_read_id || 0)
     } catch {
       // เน็ตหลุดชั่วคราว รอบหน้าลองใหม่
     }
@@ -123,5 +126,5 @@ export function useChat(id) {
     [id, merge],
   )
 
-  return { messages, hasMore, loaded, error, merge, poll, loadOlder, send }
+  return { messages, hasMore, loaded, error, otherReadId, merge, poll, loadOlder, send }
 }

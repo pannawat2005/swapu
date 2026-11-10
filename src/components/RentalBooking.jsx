@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api, { errorMessage, fieldErrors } from '../api'
 import { useApi } from '../useApi'
@@ -17,6 +17,15 @@ export default function RentalBooking({ product }) {
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
   const latest = useRef(0) // ทิ้งผลคำนวณของการเลือกเก่าที่ตอบกลับมาช้ากว่า
+  const doneRef = useRef(null)
+
+  // ส่งคำขอสำเร็จ: กล่องยืนยันมาแทนปฏิทินที่สูงกว่า หน้าจึงหด เลื่อนไปให้เห็นแล้วโฟกัส (โปรแกรมอ่านจอจะอ่านให้)
+  useEffect(() => {
+    if (!sent || !doneRef.current) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    doneRef.current.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
+    doneRef.current.focus({ preventScroll: true })
+  }, [sent])
 
   async function onRange(next) {
     setRange(next)
@@ -57,9 +66,16 @@ export default function RentalBooking({ product }) {
     }
   }
 
+  // บอกว่าทำไมปุ่มส่งยังกดไม่ได้ (เลือกวันไม่ครบ) กรณีอื่นมีข้อความแจ้งอยู่แล้ว
+  const hint = !range.start
+    ? 'เลือกวันรับของบนปฏิทินก่อน'
+    : !range.end
+      ? 'เลือกวันคืนของบนปฏิทิน'
+      : ''
+
   if (sent) {
     return (
-      <div className="manage booking-done">
+      <div className="manage booking-done" ref={doneRef} tabIndex={-1} role="status">
         <p className="manage-title">ส่งคำขอเช่าแล้ว</p>
         <p className="card-meta">
           {thaiDate(range.start)} – {thaiDate(range.end)} เจ้าของประกาศจะตอบรับหรือปฏิเสธ
@@ -93,7 +109,7 @@ export default function RentalBooking({ product }) {
       )}
 
       {range.start && !range.end && (
-        <p className="card-meta">เริ่ม {thaiDate(range.start)} — เลือกวันคืนของ</p>
+        <p className="card-meta">เริ่ม {thaiDate(range.start)}</p>
       )}
       {quoting && <p className="card-meta">กำลังเช็กคิวและคำนวณยอด…</p>}
 
@@ -113,11 +129,13 @@ export default function RentalBooking({ product }) {
         type="button"
         className="btn btn-primary btn-block"
         disabled={!quote || !quote.available || sending}
+        aria-describedby={hint ? 'booking-hint' : undefined}
         onClick={submit}
       >
         {sending ? 'กำลังส่งคำขอ…' : 'ส่งคำขอเช่า'}
       </button>
-      <p className="card-meta">เจ้าของต้องตอบรับก่อน การชำระเงินและนัดรับของคุยกับเจ้าของ (ระบบแชทกำลังพัฒนา)</p>
+      {hint && <p id="booking-hint" className="btn-hint">{hint}</p>}
+      <p className="card-meta">เจ้าของต้องตอบรับก่อน การชำระเงินและนัดรับของ คุยกับเจ้าของผ่านแชทได้เลย</p>
     </div>
   )
 }

@@ -11,7 +11,7 @@ const STATUS_TABS = [
   ['all', 'ทั้งหมด'],
 ]
 const STATUS_LABEL = { open: 'รอตรวจสอบ', resolved: 'ดำเนินการแล้ว', dismissed: 'ไม่พบความผิด' }
-const STATUS_BADGE = { open: 'badge-rent', resolved: 'badge-ok', dismissed: 'badge-muted' }
+const STATUS_BADGE = { open: 'badge-warn', resolved: 'badge-ok', dismissed: 'badge-muted' }
 
 export default function AdminReports() {
   const [params, setParams] = useSearchParams()
@@ -40,7 +40,10 @@ export default function AdminReports() {
       {error && <p className="notice notice-error" role="alert">{error}</p>}
       {loading && !data && <p className="page-sub">กำลังโหลด…</p>}
       {data && reports.length === 0 && (
-        <div className="empty"><p className="empty-title">{status === '' ? 'ไม่มีรายงานที่รอตรวจสอบ' : 'ไม่พบรายงาน'}</p></div>
+        <div className="empty empty-flag">
+          <p className="empty-title">{status === '' ? 'ไม่มีรายงานที่รอตรวจสอบ' : 'ไม่พบรายงาน'}</p>
+          {status === '' && <p>ทุกอย่างเรียบร้อย ไม่มีอะไรต้องตรวจ</p>}
+        </div>
       )}
 
       <ul className="rows">
@@ -91,7 +94,7 @@ function ReportCard({ report, onChanged }) {
   return (
     <li className="report-card">
       <div className="report-top">
-        <span className={`badge ${t.type === 'product' ? 'badge-sale' : t.type === 'conversation' ? 'badge-ok' : 'badge-rent'}`}>
+        <span className={`badge ${t.type === 'product' ? 'badge-info' : t.type === 'conversation' ? 'badge-ok' : 'badge-warn'}`}>
           {{ product: 'ประกาศ', user: 'บัญชี', conversation: 'แชท' }[t.type]}
         </span>
         <strong>{report.reason_label}</strong>

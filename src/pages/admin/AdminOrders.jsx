@@ -37,7 +37,7 @@ export default function AdminOrders() {
 
       {error && <p className="notice notice-error" role="alert">{error}</p>}
       {loading && !data && <p className="page-sub">กำลังโหลด…</p>}
-      {data && orders.length === 0 && <div className="empty"><p className="empty-title">{status === '' ? 'ไม่มีออเดอร์ที่รอตรวจสอบ' : 'ไม่พบออเดอร์'}</p></div>}
+      {data && orders.length === 0 && <div className="empty empty-orders"><p className="empty-title">{status === '' ? 'ไม่มีออเดอร์ที่รอตรวจสอบ' : 'ไม่พบออเดอร์'}</p>{status === '' && <p>ไม่มีสลิปค้างให้ยืนยัน</p>}</div>}
 
       <ul className="rows">
         {orders.map((order) => <OrderCard key={order.id} order={order} onChanged={reload} />)}

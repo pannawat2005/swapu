@@ -55,6 +55,9 @@ export default function AdminCategories() {
 
       {(error || actionError) && <p className="notice notice-error" role="alert">{actionError || error}</p>}
       {loading && !data && <p className="page-sub">กำลังโหลด…</p>}
+      {data && categories.length === 0 && (
+        <div className="empty empty-categories"><p className="empty-title">ยังไม่มีหมวดหมู่</p><p>เพิ่มหมวดแรกจากช่องด้านบน</p></div>
+      )}
 
       <ul className="rows">
         {categories.map((category) => (

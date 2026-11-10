@@ -211,6 +211,9 @@ export default function AdminAnnouncements() {
 
       {error && <p className="notice notice-error" role="alert">{error}</p>}
       {loading && !data && <p className="page-sub">กำลังโหลด…</p>}
+      {data && data.length === 0 && (
+        <div className="empty empty-promo"><p className="empty-title">ยังไม่มีโปรโมชัน</p><p>สร้างป๊อปอัปแรกจากฟอร์มด้านบน</p></div>
+      )}
 
       <ul className="rows">
         {(data || []).map((a) => (

@@ -1,0 +1,67 @@
+/* หน้าเครดิต (/credits): ยอดคงเหลือเป็นจุดเด่นจุดเดียว ที่เหลือเงียบ ใช้ตัวแปรธีมทั้งหมด
+   โหลดหลัง market.css เพื่อไม่ต้องแก้ไฟล์นั้น คลาสขึ้นต้น cr- เพื่อไม่ชนกับของเดิม */
+.cr { display: flex; flex-direction: column; gap: 32px; }
+.cr .page-head { margin-bottom: 0; }
+
+/* ยอดคงเหลือ: พื้นสีเดียวทึบ ไม่ไล่สี ไม่เรืองแสง */
+.cr-balance { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 24px 28px; border-radius: 20px; color: #fff; background: var(--primary); }
+.cr-balance-label { margin: 0 0 4px; font-size: 0.875rem; opacity: 0.85; }
+.cr-balance-n { margin: 0; font-size: 3rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.cr-balance-n span { font-size: 1rem; font-weight: 500; opacity: 0.85; }
+.cr-balance .btn.cr-balance-btn { background: #fff; color: #3730a3; border: 0; box-shadow: none; font-weight: 600; padding: 12px 24px; }
+.cr-balance .btn.cr-balance-btn:hover { background: #eef0ff; }
+:root[data-theme='dark'] .cr-balance { background: #4a43d6; }
+
+/* หัวข้อส่วน */
+.cr-section { display: flex; flex-direction: column; gap: 16px; }
+.cr-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; }
+.cr-title { margin: 0; font-size: 1.125rem; font-weight: 600; color: var(--ink); }
+.cr-hint { margin: 0; font-size: 0.875rem; color: var(--muted); }
+.cr-empty { margin: 0; padding: 24px; text-align: center; color: var(--muted); background: var(--card); border: 1px dashed var(--line-strong); border-radius: 16px; }
+
+/* แพ็กเกจ: การ์ดเท่ากันทุกใบ ใบที่คุ้มสุดเน้นด้วยขอบสี accent และปุ่มหลัก */
+.cr-packages { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.cr-pkg { display: flex; flex-direction: column; gap: 4px; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; transition: border-color 0.15s; }
+.cr-pkg:hover { border-color: var(--line-strong); }
+.cr-pkg.is-best { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.cr-pkg-top { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 48px; }
+.cr-pkg-name { margin: 0; font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
+.cr-pkg-tag { font-size: 0.75rem; font-weight: 600; color: var(--primary-text, var(--primary)); background: var(--primary-soft); padding: 2px 8px; border-radius: 8px; }
+.cr-pkg-credits { margin: 8px 0 0; font-size: 2.25rem; font-weight: 600; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.cr-pkg-credits span { font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
+.cr-pkg-price { margin: 0; font-size: 1.25rem; font-weight: 600; color: var(--price, var(--ink)); font-variant-numeric: tabular-nums; }
+.cr-pkg-rate { margin: 0 0 16px; font-size: 0.8125rem; color: var(--faint); }
+.cr-pkg .btn { margin-top: auto; }
+
+/* ตารางเครดิตตามมูลค่าสินค้า */
+.cr-table-wrap { max-width: 560px; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.cr-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.cr-table th, .cr-table td { padding: 12px 20px; text-align: left; border-top: 1px solid var(--line); }
+.cr-table thead th { border-top: 0; font-size: 0.8125rem; font-weight: 500; color: var(--muted); background: var(--field); }
+.cr-table .num { text-align: right; }
+.cr-table tbody td.num { font-weight: 600; color: var(--ink); }
+
+/* รายการออเดอร์และประวัติ: แถวสูงเท่ากัน คอลัมน์ตัวเลขชิดขวา */
+.cr-list { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.cr-item { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-top: 1px solid var(--line); }
+.cr-item:first-child { border-top: 0; }
+.cr-item-main { flex: 1; min-width: 0; }
+.cr-item-title { margin: 0; font-weight: 500; color: var(--ink); }
+.cr-item-meta { margin: 4px 0 0; font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
+.cr-item-meta a { color: var(--primary-text, var(--primary)); }
+.cr-item-note { margin: 8px 0 0; font-size: 0.8125rem; color: var(--err-fg); }
+.cr-amount { min-width: 56px; text-align: right; font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cr-amount.is-plus { color: var(--ok); }
+.cr-amount.is-minus { color: var(--err-fg); }
+.cr-after { min-width: 112px; text-align: right; font-size: 0.8125rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  .cr { gap: 28px; }
+  .cr-balance { padding: 20px; }
+  .cr-balance-n { font-size: 2.5rem; }
+  .cr-balance .btn.cr-balance-btn { width: 100%; }
+  .cr-item { flex-wrap: wrap; padding: 16px; }
+  .cr-ledger .cr-item-main { flex-basis: 100%; }
+  .cr-ledger .cr-amount { text-align: left; }
+  .cr-after { margin-left: auto; }
+}

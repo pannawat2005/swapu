@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import api, { errorMessage } from '../../api'
 import { useApi } from '../../useApi'
-import { TYPE_LABEL, dateText, priceText, statusLabel } from '../../utils'
+import { TYPE_LABEL, dateText, priceText, shortThaiDate, statusLabel } from '../../utils'
 
 export default function AdminProducts() {
   const [params, setParams] = useSearchParams()
@@ -61,19 +61,22 @@ export default function AdminProducts() {
           <option value="with">รวมที่ถูกลบ</option>
         </select>
         <button className="btn btn-primary" type="submit">ค้นหา</button>
+        {[...params.keys()].some((k) => k !== 'page') && (
+          <button className="btn btn-ghost" type="button" onClick={() => { setQ(''); setParams(new URLSearchParams()) }}>ล้างตัวกรอง</button>
+        )}
       </form>
 
       {(error || actionError) && <p className="notice notice-error" role="alert">{actionError || error}</p>}
       {loading && !data && <p className="page-sub">กำลังโหลด…</p>}
-      {data && products.length === 0 && <div className="empty"><p className="empty-title">ไม่พบประกาศ</p></div>}
+      {data && products.length === 0 && <div className="empty"><p className="empty-title">ไม่พบประกาศ</p><p>ลองเปลี่ยนคำค้นหาหรือตัวกรอง</p></div>}
 
       {products.length > 0 && (
         <>
           <p className="result-count">ทั้งหมด {data.total.toLocaleString('th-TH')} รายการ</p>
           <div className="table-wrap">
-            <table className="table">
+            <table className="table table-admin">
               <thead>
-                <tr><th>ประกาศ</th><th>ผู้ลง</th><th>ประเภท</th><th>ราคา</th><th>สถานะ</th><th>ลงเมื่อ</th><th><span className="sr-only">จัดการ</span></th></tr>
+                <tr><th>ประกาศ</th><th className="col-owner">ผู้ลง</th><th>สถานะ</th><th>ลงเมื่อ</th><th><span className="sr-only">จัดการ</span></th></tr>
               </thead>
               <tbody>
                 {products.map((product) => (
@@ -83,20 +86,29 @@ export default function AdminProducts() {
                         {product.image
                           ? <img className="thumb thumb-xs" src={product.image} alt="" />
                           : <div className="thumb thumb-xs thumb-empty" aria-hidden="true" />}
-                        {product.deleted_at
-                          ? <span>{product.title}</span>
-                          : <Link to={`/products/${product.id}`} className="row-title">{product.title}</Link>}
+                        <div className="cell-product-text">
+                          {product.deleted_at
+                            ? <span className="row-title">{product.title}</span>
+                            : <Link to={`/products/${product.id}`} className="row-title" title={product.title}>{product.title}</Link>}
+                          <span className="cell-sub">
+                            <span className={`badge badge-${product.type}`}>{TYPE_LABEL[product.type]}</span>
+                            {priceText(product)}
+                          </span>
+                        </div>
                       </div>
                     </td>
-                    <td data-label="ผู้ลง">{product.owner.name}<br /><span className="card-meta">{product.owner.email}</span></td>
-                    <td data-label="ประเภท"><span className={`badge badge-${product.type}`}>{TYPE_LABEL[product.type]}</span></td>
-                    <td data-label="ราคา">{priceText(product)}</td>
+                    <td data-label="ผู้ลง" className="col-owner">
+                      <div className="cell-stack">
+                        <span className="cell-clip" title={product.owner.name}>{product.owner.name}</span>
+                        <span className="cell-clip card-meta" title={product.owner.email}>{product.owner.email}</span>
+                      </div>
+                    </td>
                     <td data-label="สถานะ">
                       {product.deleted_at
                         ? <span className="badge badge-danger">ถูกลบแล้ว</span>
                         : <span className={`badge ${product.status === 'available' ? 'badge-ok' : 'badge-muted'}`}>{statusLabel(product)}</span>}
                     </td>
-                    <td data-label="ลงเมื่อ">{dateText(product.created_at)}</td>
+                    <td data-label="ลงเมื่อ" className="cell-date" title={dateText(product.created_at)}>{shortThaiDate(product.created_at)}</td>
                     <td className="cell-actions">
                       {product.deleted_at ? (
                         <button type="button" className="btn btn-outline" disabled={busyId === product.id} onClick={() => restore(product)}>กู้คืน</button>

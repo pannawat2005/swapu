@@ -5,12 +5,12 @@ import api, { errorMessage } from '../api'
 import ReviewForm from '../components/ReviewForm'
 import { Stars } from '../components/Stars'
 import { useApi } from '../useApi'
-import { baht, thaiDate } from '../utils'
+import { bangkokToday, baht, thaiDate } from '../utils'
 
 const STATUS = {
-  pending: { label: 'รอเจ้าของตอบรับ', badge: 'badge-rent' },
+  pending: { label: 'รอเจ้าของตอบรับ', badge: 'badge-warn' },
   approved: { label: 'เจ้าของรับแล้ว', badge: 'badge-ok' },
-  picked_up: { label: 'กำลังเช่าอยู่', badge: 'badge-sale' },
+  picked_up: { label: 'กำลังเช่าอยู่', badge: 'badge-info' },
   returned: { label: 'คืนของแล้ว', badge: 'badge-muted' },
   rejected: { label: 'ถูกปฏิเสธ', badge: 'badge-muted' },
   cancelled: { label: 'ยกเลิกแล้ว', badge: 'badge-muted' },
@@ -31,6 +31,7 @@ export default function RentalsPage() {
   const { data, error, loading, reload } = useApi(tab === 'requests' ? '/my/rental-requests' : '/my/rentals')
   const [busyId, setBusyId] = useState(null)
   const [actionError, setActionError] = useState('')
+  const today = bangkokToday()
 
   async function act(rental, action) {
     const meta = ACTIONS[action]
@@ -79,7 +80,7 @@ export default function RentalsPage() {
       {loading && !data && <p className="page-sub">กำลังโหลด…</p>}
 
       {data && rentals.length === 0 && (
-        <div className="empty">
+        <div className="empty empty-rentals">
           <p className="empty-title">{tab === 'mine' ? 'คุณยังไม่ได้เช่าอะไร' : 'ยังไม่มีคำขอเช่าสินค้าของคุณ'}</p>
           {tab === 'mine' && <Link to="/?type=rent" className="btn btn-primary">ดูสินค้าให้เช่า</Link>}
         </div>
@@ -87,7 +88,9 @@ export default function RentalsPage() {
 
       <ul className="rows">
         {rentals.map((rental) => {
-          const status = STATUS[rental.status]
+          // เลยกำหนดคืน: ยังไม่บันทึกว่าคืน แต่วันคืนผ่านไปแล้ว (เวลาไทย) — แสดงอย่างเดียว ไม่เปลี่ยนสถานะในระบบ
+          const overdue = rental.status === 'picked_up' && rental.end_date < today
+          const status = overdue ? { label: 'เลยกำหนดคืน', badge: 'badge-danger' } : STATUS[rental.status]
           const party = tab === 'mine' ? rental.owner : rental.renter
           const role = tab === 'mine' ? 'เจ้าของ' : 'ผู้เช่า'
           return (
@@ -120,8 +123,15 @@ export default function RentalsPage() {
               {tab === 'mine' && rental.status === 'approved' && (
                 <p className="card-meta">เจ้าของรับแล้ว นัดรับของกับเจ้าของก่อนถึงวันที่ {thaiDate(rental.start_date)}</p>
               )}
-              {tab === 'mine' && rental.status === 'picked_up' && (
+              {rental.status === 'picked_up' && !overdue && tab === 'mine' && (
                 <p className="card-meta">อย่าลืมคืนของภายในวันที่ {thaiDate(rental.end_date)}</p>
+              )}
+              {overdue && (
+                <p className="notice notice-error rental-overdue" role="status">
+                  {tab === 'mine'
+                    ? `เลยกำหนดคืนตั้งแต่ ${thaiDate(rental.end_date)} กรุณาติดต่อเจ้าของเพื่อคืนของ`
+                    : `ผู้เช่าเลยกำหนดคืนตั้งแต่ ${thaiDate(rental.end_date)} ได้ของคืนแล้วกด "รับของคืนแล้ว"`}
+                </p>
               )}
 
               {rental.my_review && (

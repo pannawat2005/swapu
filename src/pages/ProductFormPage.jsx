@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import api, { errorMessage, fieldErrors } from '../api'
 import { useAuth } from '../auth/authContext'
+import ProductCard from '../components/ProductCard'
 import { useApi } from '../useApi'
+import { CONDITIONS } from '../utils'
 
 const MAX_IMAGES = 5
 const MAX_BYTES = 5 * 1024 * 1024
@@ -47,6 +49,8 @@ function ProductForm({ categories, product }) {
   const [form, setForm] = useState({
     title: product?.title ?? '',
     description: product?.description ?? '',
+    condition: product?.condition ?? '',
+    pickup_point: product?.pickup_point ?? '',
     category_id: product ? String(product.category.id) : '',
     type: product?.type ?? 'sale',
     price: product?.price ?? '',
@@ -110,6 +114,18 @@ function ProductForm({ categories, product }) {
     setErrors((current) => ({ ...current, images: problems[0] || '' }))
   }
 
+  // หลังเซิร์ฟเวอร์ตอบ error: เลื่อนไปหา error แรกในฟอร์มแล้ว focus ช่องนั้น (รอให้ React วาดข้อความก่อน)
+  function focusFirstError() {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const msg = document.querySelector('form.form .notice-error, form.form .msg.error')
+      if (!msg) return
+      const field = msg.closest('.form-field')?.querySelector('input:not([type=file]), select, textarea')
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ;(field || msg).scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
+      field?.focus({ preventScroll: true })
+    }))
+  }
+
   async function onSubmit(e) {
     e.preventDefault()
     if (busy) return
@@ -120,6 +136,8 @@ function ProductForm({ categories, product }) {
     const body = {
       title: form.title.trim(),
       description: form.description.trim() || null,
+      condition: form.condition || null,
+      pickup_point: form.pickup_point.trim() || null,
       category_id: form.category_id || null,
       type: form.type,
     }
@@ -141,12 +159,14 @@ function ProductForm({ categories, product }) {
         setShortage({ required: err.response.data.required, balance: err.response.data.balance })
         setMessage(err.response.data.message)
         setBusy(false)
+        focusFirstError()
         return
       }
       const fields = fieldErrors(err)
       setErrors(fields)
       if (Object.keys(fields).length === 0) setMessage(errorMessage(err))
       setBusy(false)
+      focusFirstError()
       return
     }
 
@@ -173,11 +193,36 @@ function ProductForm({ categories, product }) {
 
   const isRent = form.type === 'rent'
 
+  // การ์ดตัวอย่างฝั่งขวา: หน้าตาเดียวกับที่คนอื่นจะเห็นในตลาด
+  const previewImage = keptImages[0]?.url || previews[0]
+  const previewProduct = {
+    id: product?.id ?? 0,
+    title: form.title.trim() || 'ชื่อสินค้าของคุณ',
+    type: form.type,
+    price: Number(form.price) || 0,
+    rent_price_per_day: Number(form.rent_price_per_day) || 0,
+    deposit: Number(form.deposit) || 0,
+    condition: form.condition,
+    pickup_point: form.pickup_point.trim(),
+    status: 'available',
+    created_at: product?.created_at ?? new Date().toISOString(),
+    images: previewImage ? [{ id: 0, url: previewImage }] : [],
+  }
+
   return (
     <>
       <Link to={editing ? `/products/${product.id}` : '/'} className="crumb">← ยกเลิก</Link>
-      <h1 className="page-title">{editing ? 'แก้ไขประกาศ' : 'ลงขายสินค้า'}</h1>
+      <div className="ui-head">
+        <span className="ui-head-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3.5 12.5V5a1.5 1.5 0 0 1 1.5-1.5h7.5L21 12l-8.5 8.5-9-8zM8 8h.01" /></svg>
+        </span>
+        <div>
+          <h1 className="page-title">{editing ? 'แก้ไขประกาศ' : 'ลงขายสินค้า'}</h1>
+          <p className="page-sub">{editing ? 'แก้ข้อมูลแล้วกดบันทึก ดูตัวอย่างได้ทางขวา' : 'กรอกข้อมูลไม่กี่ช่อง ดูตัวอย่างการ์ดได้ทันที'}</p>
+        </div>
+      </div>
 
+      <div className="form-layout">
       <form className="form" onSubmit={onSubmit} noValidate>
         {message && <p className="notice notice-error" role="alert">{message}</p>}
 
@@ -225,8 +270,22 @@ function ProductForm({ categories, product }) {
           </div>
         )}
 
+        <div className="form-row">
+          <Field label="สภาพสินค้า (ไม่บังคับ)" id="condition" error={errors.condition}>
+            <select id="condition" className="field" value={form.condition} onChange={set('condition')}>
+              <option value="">ไม่ระบุ</option>
+              {CONDITIONS.map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="จุดนัดรับ (ไม่บังคับ)" id="pickup_point" error={errors.pickup_point}>
+            <input id="pickup_point" className="field" maxLength={100} value={form.pickup_point} onChange={set('pickup_point')} placeholder="เช่น โรงอาหารคณะวิศวะ" />
+          </Field>
+        </div>
+
         <Field label="รายละเอียด" id="description" error={errors.description}>
-          <textarea id="description" className="field" rows={5} maxLength={5000} value={form.description} onChange={set('description')} placeholder="สภาพสินค้า จุดนัดรับ ข้อควรรู้" />
+          <textarea id="description" className="field" rows={5} maxLength={5000} value={form.description} onChange={set('description')} placeholder="ข้อควรรู้เพิ่มเติมเกี่ยวกับสินค้า" />
         </Field>
 
         <div className="form-field">
@@ -271,6 +330,17 @@ function ProductForm({ categories, product }) {
           {busy ? 'กำลังบันทึก…' : editing ? 'บันทึกการแก้ไข' : 'ลงประกาศ'}
         </button>
       </form>
+
+      <aside className="form-preview" aria-label="ตัวอย่างการ์ดสินค้า">
+        <p className="form-preview-label">ตัวอย่างในตลาด</p>
+        <ProductCard product={previewProduct} preview />
+        <ul className="form-tips">
+          <li>รูปแรกจะเป็นรูปหน้าปก ถ่ายในที่สว่างจะขายง่ายขึ้น</li>
+          <li>ใส่สภาพสินค้าและจุดนัดรับ ช่วยให้คนตัดสินใจเร็วขึ้น</li>
+          <li>ห้ามโพสต์รูปที่มีข้อมูลส่วนตัว เช่น เลขบัญชีหรือบัตรประชาชน</li>
+        </ul>
+      </aside>
+      </div>
     </>
   )
 }

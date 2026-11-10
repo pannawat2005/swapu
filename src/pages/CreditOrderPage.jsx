@@ -127,9 +127,10 @@ function Order({ id }) {
             </label>
             {file && <p className="chat-attachment">ไฟล์ที่เลือก: {file.name}</p>}
             {message && <p className="msg error" role="alert">{message}</p>}
-            <button type="button" className="btn btn-primary btn-block" disabled={!file || busy} onClick={upload}>
+            <button type="button" className="btn btn-primary btn-block" disabled={!file || busy} aria-describedby={!file ? 'slip-hint' : undefined} onClick={upload}>
               {busy ? 'กำลังส่ง…' : 'ส่งสลิป'}
             </button>
+            {!file && <p id="slip-hint" className="btn-hint">เลือกรูปสลิปก่อน แล้วจึงกดส่ง</p>}
             <p className="card-meta">ผู้ดูแลระบบจะตรวจยอดเงินเข้าบัญชีแล้วอนุมัติ เครดิตจะเข้าอัตโนมัติ</p>
             <button type="button" className="link" disabled={busy} onClick={cancel}>ยกเลิกออเดอร์นี้</button>
           </section>
