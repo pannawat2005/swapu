@@ -101,7 +101,7 @@ class AdminTest extends TestCase
         User::factory()->suspended()->create(['name' => 'ถูกระงับ']);
         $this->asAdmin();
 
-        $this->getJson('/api/admin/users?q=สมชาย')->assertJsonCount(1, 'data');
+        $this->getJson('/api/admin/users?' . http_build_query(['q' => 'สมชาย']))->assertJsonCount(1, 'data');
         $this->getJson('/api/admin/users?q=s2222')->assertJsonCount(1, 'data');
         $this->getJson('/api/admin/users?status=suspended')->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.name', 'ถูกระงับ');
@@ -168,7 +168,7 @@ class AdminTest extends TestCase
             ->assertJsonPath('data.0.title', 'ถูกลบ');
         $this->getJson('/api/admin/products?deleted=with')->assertJsonCount(3, 'data');
         $this->getJson('/api/admin/products?status=closed')->assertJsonCount(1, 'data');
-        $this->getJson('/api/admin/products?q=ปกติ')->assertJsonCount(1, 'data');
+        $this->getJson('/api/admin/products?' . http_build_query(['q' => 'ปกติ']))->assertJsonCount(1, 'data');
         $this->getJson('/api/admin/products?deleted=zzz')->assertUnprocessable();
     }
 
