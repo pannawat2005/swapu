@@ -9,6 +9,8 @@ use App\Http\Requests\RentalDatesRequest;
 use App\Http\Resources\RentalResource;
 use App\Models\Product;
 use App\Models\Rental;
+use App\Models\User;
+use App\Services\Notifier;
 use App\Services\RentalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,7 +22,7 @@ class RentalController extends Controller
 {
     private const RELATIONS = ['product.owner', 'product.images', 'renter', 'reviews'];
 
-    public function __construct(private RentalService $rentals)
+    public function __construct(private RentalService $rentals, private Notifier $notifier)
     {
     }
 
@@ -89,6 +91,9 @@ class RentalController extends Controller
             'end_date' => $end,
             'status' => RentalStatus::Pending,
         ]);
+
+        $this->notifier->send($product->user_id, 'rental_request', 'มีคำขอเช่าใหม่',
+            "{$user->name} ขอเช่า “{$product->title}” {$start} ถึง {$end}", '/rentals?tab=requests');
 
         return (new RentalResource($rental->load(self::RELATIONS)))->response()->setStatusCode(201);
     }
@@ -172,8 +177,28 @@ class RentalController extends Controller
                     break;
             }
 
+            $this->notifyRentalAction($rental, $product, $user, $action);
+
             return new RentalResource($rental->fresh(self::RELATIONS));
         });
+    }
+
+    // แจ้งอีกฝ่ายเมื่อมีการเปลี่ยนสถานะ (คนกดไม่ต้องได้รับแจ้ง)
+    private function notifyRentalAction(Rental $rental, Product $product, User $actor, string $action): void
+    {
+        $actorIsOwner = $actor->id === $product->user_id;
+        $to = $actorIsOwner ? $rental->renter_id : $product->user_id;
+        $title = $product->title;
+
+        [$head, $body] = match ($action) {
+            'approve' => ['เจ้าของรับคำขอเช่าแล้ว', "คำขอเช่า “{$title}” ได้รับการอนุมัติ ดูช่องทางติดต่อได้ที่หน้าการเช่า"],
+            'reject' => ['คำขอเช่าถูกปฏิเสธ', "เจ้าของไม่สะดวกให้เช่า “{$title}” ในช่วงที่ขอ"],
+            'cancel' => ['มีการยกเลิกรายการเช่า', "รายการเช่า “{$title}” ถูกยกเลิกโดย {$actor->name}"],
+            'pickup' => ['บันทึกการส่งมอบแล้ว', "เจ้าของบันทึกว่าส่งมอบ “{$title}” แล้ว อย่าลืมคืนตามกำหนด"],
+            'return' => ['บันทึกการคืนของแล้ว', "รายการเช่า “{$title}” เสร็จสิ้น ให้คะแนนอีกฝ่ายได้ที่หน้าการเช่า"],
+        };
+
+        $this->notifier->send($to, 'rental_' . $action, $head, $body, $actorIsOwner ? '/rentals' : '/rentals?tab=requests');
     }
 
     private function ensureRentable(Product $product): void

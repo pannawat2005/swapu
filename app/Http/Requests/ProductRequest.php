@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ProductCondition;
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
 use Illuminate\Foundation\Http\FormRequest;
@@ -21,6 +22,8 @@ class ProductRequest extends FormRequest
         return [
             'title' => 'ชื่อสินค้า',
             'description' => 'รายละเอียด',
+            'condition' => 'สภาพสินค้า',
+            'pickup_point' => 'จุดนัดรับ',
             'category_id' => 'หมวดหมู่',
             'type' => 'ประเภท',
             'price' => 'ราคาขาย',
@@ -59,6 +62,8 @@ class ProductRequest extends FormRequest
         return [
             'title' => [$base, 'string', 'max:150'],
             'description' => ['nullable', 'string', 'max:5000'],
+            'condition' => ['nullable', Rule::enum(ProductCondition::class)],
+            'pickup_point' => ['nullable', 'string', 'max:100'],
             'category_id' => [$base, 'integer', Rule::exists('categories', 'id')],
             'type' => [$base, Rule::enum(ProductType::class)],
             'price' => $type === ProductType::Sale->value

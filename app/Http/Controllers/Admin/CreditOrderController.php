@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\CreditOrderResource;
 use App\Models\CreditOrder;
 use App\Services\CreditService;
+use App\Services\Notifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +14,7 @@ use Illuminate\Validation\Rule;
 
 class CreditOrderController extends Controller
 {
-    public function __construct(private CreditService $credits)
+    public function __construct(private CreditService $credits, private Notifier $notifier)
     {
     }
 
@@ -57,6 +58,8 @@ class CreditOrderController extends Controller
                 'reviewed_at' => now(),
                 'admin_note' => $note,
             ]);
+            $this->notifier->send($locked->user_id, 'order_approved', 'ได้รับเครดิตแล้ว',
+                "ออเดอร์ {$locked->reference} อนุมัติแล้ว เพิ่ม {$locked->credits} เครดิตเข้าบัญชี", '/credits');
 
             return (new CreditOrderResource($locked->fresh('user')))->response();
         });
@@ -82,6 +85,8 @@ class CreditOrderController extends Controller
                 'reviewed_at' => now(),
                 'admin_note' => $note,
             ]);
+            $this->notifier->send($locked->user_id, 'order_rejected', 'ออเดอร์เครดิตไม่ผ่านการตรวจสอบ',
+                "ออเดอร์ {$locked->reference}: {$note}", "/credits/orders/{$locked->id}");
 
             return (new CreditOrderResource($locked->fresh('user')))->response();
         });

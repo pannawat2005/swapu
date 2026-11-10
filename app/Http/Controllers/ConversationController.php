@@ -7,6 +7,8 @@ use App\Http\Resources\ConversationResource;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\Product;
+use App\Models\UserBlock;
+use App\Services\Notifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -42,7 +44,14 @@ class ConversationController extends Controller
     {
         $this->authorizeParticipant($request, $conversation);
 
-        return new ConversationResource($conversation->load(self::RELATIONS));
+        $conversation->load(self::RELATIONS);
+        $other = $conversation->isSeller($request->user()) ? $conversation->buyer_id : $conversation->sellerId();
+        $conversation->setAttribute(
+            'blocked_by_me',
+            UserBlock::where('blocker_id', $request->user()->id)->where('blocked_id', $other)->exists(),
+        );
+
+        return new ConversationResource($conversation);
     }
 
     // เริ่มแชทจากหน้าสินค้า (มีห้องอยู่แล้วก็คืนห้องเดิม)
@@ -59,6 +68,9 @@ class ConversationController extends Controller
             return $this->created($existing, 200);
         }
 
+        if (UserBlock::between($user->id, $product->user_id)->exists()) {
+            throw ValidationException::withMessages(['product' => 'เริ่มแชทกับผู้ลงประกาศนี้ไม่ได้']);
+        }
         if ($product->status === ProductStatus::Closed) {
             throw ValidationException::withMessages(['product' => 'ประกาศนี้ปิดแล้ว เริ่มแชทใหม่ไม่ได้']);
         }
@@ -102,6 +114,8 @@ class ConversationController extends Controller
                 'body' => 'ผู้ขายยืนยันขายสินค้านี้ให้คุณแล้ว ทั้งสองฝ่ายให้คะแนนกันได้ที่หน้าสินค้า',
             ]);
             $conversation->update(['last_message_at' => now()]);
+            app(Notifier::class)->send($conversation->buyer_id, 'sale_closed', 'ผู้ขายยืนยันขายให้คุณแล้ว',
+                "ให้คะแนนผู้ขายสำหรับ “{$product->title}” ได้ที่หน้าสินค้า", "/products/{$product->id}");
 
             return new ConversationResource($conversation->fresh(self::RELATIONS));
         });

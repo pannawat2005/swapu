@@ -18,7 +18,7 @@ class Product extends Model
 
     // user_id ไม่อยู่ใน fillable: ต้องกำหนดจากผู้ล็อกอินเสมอ ห้ามรับจาก request
     protected $fillable = [
-        'category_id', 'title', 'description', 'type',
+        'category_id', 'title', 'description', 'condition', 'pickup_point', 'type',
         'price', 'rent_price_per_day', 'deposit', 'status',
     ];
 

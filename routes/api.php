@@ -5,9 +5,11 @@ use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\CreditController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BlockController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImageController;
 use App\Http\Controllers\ProfileController;
@@ -39,6 +41,9 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
     Route::patch('me', [ProfileController::class, 'update']);
     Route::get('my/summary', [ProfileController::class, 'summary']);
     Route::get('my/wishlist', [WishlistController::class, 'index']);
+    Route::get('notifications', [NotificationController::class, 'index']);
+    Route::post('notifications/read-all', [NotificationController::class, 'readAll']);
+    Route::post('notifications/{notification}/read', [NotificationController::class, 'read']);
     Route::post('auth/logout', [AuthController::class, 'logout']);
 
     Route::get('categories', [CategoryController::class, 'index']);
@@ -88,6 +93,7 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
     Route::get('my/products', [ProductController::class, 'mine']);
     Route::get('products', [ProductController::class, 'index']);
     Route::get('products/{product}', [ProductController::class, 'show']);
+    Route::get('products/{product}/related', [ProductController::class, 'related']);
 
     Route::get('products/{product}/availability', [RentalController::class, 'availability']);
     Route::get('my/rentals', [RentalController::class, 'mine']);
@@ -108,6 +114,8 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
     Route::get('users/{user}/reviews', [UserProfileController::class, 'reviews']);
 
     Route::middleware('throttle:60,1')->group(function () {
+        Route::put('users/{user}/block', [BlockController::class, 'store']);
+        Route::delete('users/{user}/block', [BlockController::class, 'destroy']);
         Route::put('products/{product}/wishlist', [WishlistController::class, 'store']);
         Route::delete('products/{product}/wishlist', [WishlistController::class, 'destroy']);
 

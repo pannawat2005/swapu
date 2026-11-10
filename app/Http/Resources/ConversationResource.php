@@ -52,6 +52,11 @@ class ConversationResource extends JsonResource
                 'at' => $last->created_at,
             ] : null,
             'last_message_at' => $this->last_message_at,
+            // ฉันบล็อกคู่สนทนาอยู่ไหม (ส่งเฉพาะตอนเปิดห้อง ไม่ส่งในรายการห้อง)
+            'blocked_by_me' => $this->when(
+                array_key_exists('blocked_by_me', $this->resource->getAttributes()),
+                fn () => (bool) $this->blocked_by_me,
+            ),
             'unread' => (int) ($this->unread_count ?? 0),
             // ขายให้ผู้ซื้อคนนี้ได้: เฉพาะผู้ขาย สินค้าขายที่ยังไม่ปิด
             'sale' => $sale,

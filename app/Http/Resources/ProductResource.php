@@ -16,6 +16,8 @@ class ProductResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'description' => $this->description,
+            'condition' => $this->condition,
+            'pickup_point' => $this->pickup_point,
             'type' => $this->type->value,
             'price' => $this->price,
             'rent_price_per_day' => $this->rent_price_per_day,

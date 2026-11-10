@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\MessageResource;
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\UserBlock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -57,6 +58,8 @@ class MessageController extends Controller
         return response()->json([
             'data' => MessageResource::collection($messages)->resolve($request),
             'has_more' => $hasMore,
+            // อีกฝั่งอ่านถึงข้อความไหนแล้ว (หน้าเว็บใช้แสดง "อ่านแล้ว" ใต้ข้อความของเรา)
+            'other_read_id' => (int) ($conversation->isSeller($user) ? $conversation->buyer_read_id : $conversation->seller_read_id),
         ]);
     }
 
@@ -93,6 +96,12 @@ class MessageController extends Controller
         }
 
         $other = $conversation->isSeller($user) ? $conversation->buyer : $conversation->product->owner;
+        $block = UserBlock::between($user->id, $other->id)->first();
+        if ($block) {
+            return response()->json(['message' => $block->blocker_id === $user->id
+                ? 'คุณบล็อกผู้ใช้นี้อยู่ เลิกบล็อกก่อนจึงจะส่งข้อความได้'
+                : 'ส่งข้อความถึงผู้ใช้นี้ไม่ได้'], 403);
+        }
         if ($other->isSuspended()) {
             return response()->json(['message' => 'ผู้ใช้ฝั่งตรงข้ามไม่พร้อมรับข้อความ'], 422);
         }

@@ -11,6 +11,8 @@ use App\Models\Product;
 use App\Models\User;
 use App\Services\CreditService;
 use App\Services\InsufficientCredits;
+use App\Services\RentalService;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -20,6 +22,8 @@ use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
+    private const RELATED_LIMIT = 8;
+
     private const RELATIONS = ['category:id,name,slug', 'owner:id,name', 'images'];
 
     public function __construct(private CreditService $credits)
@@ -33,6 +37,27 @@ class ProductController extends Controller
             $request,
             Product::query()->live()->whereHas('owner', fn ($q) => $q->whereNull('suspended_at')),
         );
+    }
+
+    // สินค้าอื่นของผู้ขายคนเดียวกัน + สินค้าคล้ายกัน (หมวดเดียวกัน) แสดงท้ายหน้ารายละเอียด
+    // กติกาการมองเห็นเท่าตลาด: ยังไม่หมดอายุ ว่างอยู่ และเจ้าของไม่ถูกระงับ ไม่รวมชิ้นที่กำลังดู
+    public function related(Request $request, Product $product): JsonResponse
+    {
+        $visible = fn () => Product::query()->live()
+            ->where('status', ProductStatus::Available->value)
+            ->whereKeyNot($product->id)
+            ->whereHas('owner', fn ($q) => $q->whereNull('suspended_at'))
+            ->with(self::RELATIONS)
+            ->withExists(['wishlistedBy as wishlisted' => fn ($q) => $q->whereKey($request->user()->id)])
+            ->latest('id')
+            ->limit(self::RELATED_LIMIT);
+
+        return response()->json([
+            'seller' => ProductResource::collection($visible()->where('user_id', $product->user_id)->get()),
+            'similar' => ProductResource::collection(
+                $visible()->where('category_id', $product->category_id)->where('user_id', '!=', $product->user_id)->get()
+            ),
+        ]);
     }
 
     // ประกาศของฉัน (ทุกสถานะ)
@@ -176,6 +201,7 @@ class ProductController extends Controller
             'status' => ['nullable', Rule::enum(ProductStatus::class)],
             'sort' => ['nullable', Rule::in(['newest', 'price_asc', 'price_desc'])],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'new_today' => ['nullable', 'boolean'],
         ]);
 
         $status = $filters['status'] ?? ($defaultStatus ? ProductStatus::Available->value : null);
@@ -194,6 +220,10 @@ class ProductController extends Controller
             ->when(! empty($filters['category_id']), fn ($q) => $q->where('category_id', $filters['category_id']))
             ->when(! empty($filters['type']), fn ($q) => $q->where('type', $filters['type']))
             ->when($status, fn ($q) => $q->where('status', $status))
+            // ลงใหม่วันนี้ = ตั้งแต่เที่ยงคืนตามเวลาไทย (แปลงกลับเป็น timezone ของแอปก่อนเทียบกับฐานข้อมูล)
+            ->when($request->boolean('new_today'), fn ($q) => $q->where(
+                'created_at', '>=', Carbon::now(RentalService::TIMEZONE)->startOfDay()->setTimezone(config('app.timezone'))
+            ))
             ->when(
                 ($filters['sort'] ?? 'newest') !== 'newest',
                 fn ($q) => $q->orderByRaw('COALESCE(price, rent_price_per_day) ' . ($filters['sort'] === 'price_asc' ? 'asc' : 'desc')),

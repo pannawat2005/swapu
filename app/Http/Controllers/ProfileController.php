@@ -8,6 +8,7 @@ use App\Models\Message;
 use App\Models\Product;
 use App\Models\Rental;
 use App\Models\Report;
+use App\Models\UserNotification;
 use App\Enums\ReportStatus;
 use App\Services\RentalService;
 use Illuminate\Http\JsonResponse;
@@ -51,6 +52,8 @@ class ProfileController extends Controller
 
         $summary['unread_messages'] = $this->unreadMessages($request->user()->id);
         $summary['credits'] = $request->user()->credits;
+        $summary['unread_notifications'] = UserNotification::where('user_id', $request->user()->id)
+            ->whereNull('read_at')->count();
 
         // แอดมินเห็นจำนวนรายงานที่รอตรวจสอบด้วย
         if ($request->user()->isAdmin()) {

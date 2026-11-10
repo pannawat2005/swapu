@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 class CreateAdmin extends Command
 {
     protected $signature = 'swapu:create-admin
-        {username : ชื่อผู้ใช้สำหรับล็อกอินที่ /admin-login (ตัวอักษรพิมพ์เล็ก ตัวเลข . _ -)}
+        {username : ชื่อผู้ใช้สำหรับล็อกอินที่ /admin/login (ตัวอักษรพิมพ์เล็ก ตัวเลข . _ -)}
         {--password= : รหัสผ่าน (ถ้าไม่ใส่ จะถามแบบไม่แสดงตัวอักษร)}
         {--name=ผู้ดูแลระบบ : ชื่อที่แสดง}';
 
@@ -61,7 +61,7 @@ class CreateAdmin extends Command
         $user->save();
         $user->tokens()->delete(); // เปลี่ยนรหัสแล้ว เด้งออกจากทุกเครื่อง
 
-        $this->info(($created ? 'สร้าง' : 'เปลี่ยนรหัสผ่านของ') . "แอดมิน '{$username}' แล้ว ล็อกอินที่ /admin-login");
+        $this->info(($created ? 'สร้าง' : 'เปลี่ยนรหัสผ่านของ') . "แอดมิน '{$username}' แล้ว ล็อกอินที่ /admin/login");
         if ($weak) {
             $this->warn('รหัสผ่านนี้สั้นเกินไป ใช้ได้เฉพาะเครื่องพัฒนา (APP_ENV=local) ก่อนเปิดให้คนอื่นเข้า ต้องเปลี่ยนเป็นรหัสยาว 12 ตัวขึ้นไป');
         }
