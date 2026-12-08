@@ -1,0 +1,12 @@
+# Database dumps can contain real user data: never commit them
+db/*.sql
+*.sql
+
+# Old per-folder git histories (already merged into this repo)
+_old-git-backup/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
