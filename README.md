@@ -1,43 +1,18 @@
 # SwapU
 
-เว็บแลกเปลี่ยน / เช่า / ขายของสำหรับนักศึกษา
+เว็บซื้อ / ขาย / เช่าของสำหรับนักศึกษา มจพ. (KMUTNB)
 
-- `swapu-api/` — Backend (Laravel, PHP + MySQL)
-- `swapu-web/` — Frontend (React + Vite)
+- `swapu-api/`: หลังบ้าน (Laravel 12, PHP + MySQL)
+- `swapu-web/`: หน้าเว็บ (React 19 + Vite)
 
-## วิธีเปิดโปรเจกต์ครั้งแรก
+## 👉 เริ่มต้นใช้งาน: อ่าน [SETUP.md](SETUP.md)
 
-ต้องมี: PHP 8.2+ และ MySQL (เช่น XAMPP), Composer, Node.js
+คู่มือทีละขั้น ตั้งแต่ติดตั้งโปรแกรม เปิดเว็บในเครื่อง จนถึงวิธีส่งงานขึ้น GitHub และวิธีแก้ปัญหาที่เจอบ่อย
 
-### 1. Backend
+## ไฟล์อื่นๆ
 
-```bash
-cd swapu-api
-composer install
-cp .env.example .env
-php artisan key:generate
-```
+- `CLAUDE.md`: รายละเอียดเชิงเทคนิคของโค้ด, API, ข้อควรระวัง
+- `NEXT_STEPS.md`: งานที่ยังค้าง / สิ่งที่จะทำต่อ
+- `STATUS.txt`: บันทึกความคืบหน้า
 
-สร้างฐานข้อมูลชื่อ `laravel` ใน MySQL (phpMyAdmin) แล้วแก้ค่า `DB_*` ใน `.env` ให้ตรงเครื่องตัวเอง จากนั้น:
-
-```bash
-php artisan migrate
-php artisan db:seed      # ใส่หมวดหมู่สินค้า
-php artisan storage:link
-php artisan swapu:create-admin admin --password=admin   # บัญชีแอดมินสำหรับทดสอบ (ใช้ได้เฉพาะ local)
-php artisan serve        # http://localhost:8000
-```
-
-### 2. Frontend
-
-```bash
-cd swapu-web
-npm install
-cp .env.example .env
-npm run dev              # http://localhost:5173
-```
-
-## หมายเหตุ
-
-- ไฟล์ `.env` และไฟล์ฐานข้อมูล `.sql` ไม่ถูกอัปขึ้น GitHub (มีรหัสผ่านและข้อมูลผู้ใช้) ต้องขอค่าที่จำเป็นจากเจ้าของโปรเจกต์โดยตรง
-- รายละเอียดเพิ่มเติมดูที่ `CLAUDE.md` และ `NEXT_STEPS.md`
+> ไฟล์ `.env` และไฟล์ฐานข้อมูล `.sql` ไม่อยู่บน GitHub เพราะมีรหัสผ่านและข้อมูลผู้ใช้ ค่าที่จำเป็น (เช่น Google Client ID) ให้ขอจากเจ้าของโปรเจกต์ทางแชท
