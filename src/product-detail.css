@@ -83,3 +83,13 @@
 @media (prefers-reduced-motion: reduce) {
   .gallery-hint { transition: none; }
 }
+
+/* รายละเอียดสินค้า (อยู่ใต้ชื่อ/ราคา ในคอลัมน์ขวา) */
+.pd-desc-box { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.pd-desc-title { margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+.pd-desc { margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.65; }
+.pd-desc.is-clamped { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ฟอร์มลงของให้เช่า: มัดจำอยู่นอกช่วงที่อนุญาต */
+.field.is-invalid { border-color: var(--error); }
+.hint.deposit-out { color: var(--error); }

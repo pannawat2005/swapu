@@ -1,13 +1,21 @@
-const STUDENT_ID = /^s\d{13}/i
+// ============================================================================
+// ไฟล์: swapu-web/src/components/Avatar.jsx
+// หน้าที่: รูปโปรไฟล์วงกลม (แสดงตัวอักษรแรกของชื่อ หรือไอคอนคน)
+// ใช้ที่หน้า: เมนูผู้ใช้, หน้าโปรไฟล์, หน้าสินค้า (ผู้ขาย), แชท ฯลฯ
+// ============================================================================
+import { isDefaultName } from '../utils' // ชื่อยังเป็นรหัสนักศึกษา (ชื่อเริ่มต้น) ไหม
 
 // วงกลมตัวอักษรแรกของชื่อ (ชื่อเป็นรหัสนักศึกษาดิบ = ใช้ไอคอนคนแทน) ยังไม่มีระบบรูปโปรไฟล์
 export default function Avatar({ name, size = 44 }) {
-  const raw = !name || STUDENT_ID.test(name)
+  const raw = !name || isDefaultName(name) // true = ไม่มีชื่อ หรือชื่อเป็นรหัสนักศึกษา
   return (
+    // วงกลม ขนาดตาม size, ตัวอักษรขนาด 42% ของวงกลม, aria-hidden = โปรแกรมอ่านจอข้ามไป
     <span className="user-avatar" style={{ width: size, height: size, fontSize: size * 0.42 }} aria-hidden="true">
       {raw ? (
+        // ไอคอนคน (หัวกลม + ไหล่)
         <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6" /><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4" /></svg>
       ) : (
+        // ตัวอักษรแรกของชื่อ เป็นตัวพิมพ์ใหญ่
         name.trim().charAt(0).toUpperCase()
       )}
     </span>

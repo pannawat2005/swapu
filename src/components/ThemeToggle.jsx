@@ -1,25 +1,36 @@
-import { useTheme } from '../theme'
+// ============================================================================
+// ไฟล์: swapu-web/src/components/ThemeToggle.jsx
+// หน้าที่: ปุ่มสลับโหมดมืด / โหมดสว่าง
+// ใช้ที่หน้า: แถบเมนูบน (ทุกหน้า), หน้า login, หน้า admin login, หน้า /info/*
+// ============================================================================
+import { useTheme } from '../theme' // hook อ่าน/เปลี่ยนธีม
 
 // ปุ่มสลับโหมดมืด/สว่าง (พระอาทิตย์ / พระจันทร์)
 export default function ThemeToggle({ className = '' }) {
-  const { theme, toggle } = useTheme()
-  const dark = theme === 'dark'
+  const { theme, toggle } = useTheme() // theme = 'dark' | 'light', toggle = ฟังก์ชันสลับ
+  const dark = theme === 'dark' // true = ตอนนี้เป็นโหมดมืด
 
   return (
+    // ปุ่มกด
     <button
-      type="button"
-      className={`theme-toggle ${className}`}
-      onClick={toggle}
-      aria-label={dark ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด'}
-      title={dark ? 'โหมดสว่าง' : 'โหมดมืด'}
+      type="button" // ไม่ใช่ปุ่ม submit ฟอร์ม
+      className={`theme-toggle ${className}`} // class CSS ของปุ่ม
+      onClick={toggle} // กดแล้วสลับธีม
+      aria-label={dark ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด'} // ข้อความสำหรับโปรแกรมอ่านจอ
+      title={dark ? 'โหมดสว่าง' : 'โหมดมืด'} // ข้อความตอนเอาเมาส์ชี้
     >
       {dark ? (
+        // โหมดมืดอยู่: แสดงรูปพระอาทิตย์ (กดเพื่อเปลี่ยนเป็นสว่าง)
         <svg viewBox="0 0 24 24" aria-hidden="true">
+          {/* วงกลมกลางพระอาทิตย์ */}
           <circle cx="12" cy="12" r="4.2" />
+          {/* แสงรอบพระอาทิตย์ 8 เส้น */}
           <path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
         </svg>
       ) : (
+        // โหมดสว่างอยู่: แสดงรูปพระจันทร์เสี้ยว
         <svg viewBox="0 0 24 24" aria-hidden="true">
+          {/* พระจันทร์เสี้ยว */}
           <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" />
         </svg>
       )}

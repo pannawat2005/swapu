@@ -1,9 +1,15 @@
-import { Navigate, Outlet } from 'react-router-dom'
-import { useAuth } from './authContext'
+// ============================================================================
+// ไฟล์: swapu-web/src/auth/AdminRoute.jsx
+// หน้าที่: "ประตู" กั้นหน้าแอดมิน — ถ้าไม่ใช่แอดมินจะถูกส่งกลับหน้าแรก
+// ใช้ที่หน้า: ครอบทุกหน้า /admin/* (กำหนดใน App.jsx)
+// ============================================================================
+import { Navigate, Outlet } from 'react-router-dom' // Navigate = สั่งเปลี่ยนหน้า, Outlet = จุดแสดงหน้าลูก
+import { useAuth } from './authContext' // hook ดึงข้อมูลผู้ใช้ที่ล็อกอินอยู่
 
 // หน้าแอดมิน: คนที่ไม่ใช่แอดมินถูกพากลับหน้าตลาด (เซิร์ฟเวอร์ตรวจสิทธิ์ซ้ำทุก API อยู่แล้ว)
 export default function AdminRoute() {
-  const { user } = useAuth()
+  const { user } = useAuth() // ดึงผู้ใช้ปัจจุบัน
 
+  // ถ้า role เป็น admin ให้แสดงหน้าลูกตามปกติ ไม่ใช่ก็ส่งกลับหน้าแรกพร้อมข้อความแจ้ง
   return user.role === 'admin' ? <Outlet /> : <Navigate to="/" replace state={{ notice: 'หน้านี้สำหรับผู้ดูแลระบบเท่านั้น' }} />
 }

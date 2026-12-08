@@ -124,3 +124,11 @@
 @media (prefers-reduced-motion: reduce) {
   .cs-room, .icon-btn, .cs-send { transition: none; }
 }
+
+/* การ์ดรายการเช่าที่ปักไว้บนห้องแชท (components/RentalChatCard.jsx) */
+.cs-rental { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--card); }
+.cs-rental-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.cs-rental-total { font-weight: 700; color: var(--price); }
+.cs-rental .card-meta { margin: 0; }
+.cs-rental .review-form { margin: 0; }
+.buyer-pick { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; }

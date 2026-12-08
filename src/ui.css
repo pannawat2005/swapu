@@ -224,3 +224,110 @@
 }
 .pd-mine svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .pd-mine strong { font-weight: 600; }
+
+/* ===================== หน้า login: ขั้นกรอกรหัส OTP ===================== */
+
+/* ใต้หัวข้อ: บรรทัด 1 อีเมล (ตัวหนา) บรรทัด 2 อายุรหัส ไม่ให้ "นาที" ตกบรรทัดเดี่ยว */
+.otp-sub { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.otp-sub strong { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.otp-sub-ttl { white-space: nowrap; }
+
+/* ปุ่มเข้าสู่ระบบ: ยังกรอกไม่ครบ = จางชัดเจน, กำลังตรวจ = ทึบ + spinner */
+.center .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; filter: none; transform: none; }
+.center .btn-primary[aria-busy='true'] { opacity: 1; cursor: progress; background: var(--shop-hero-bg); }
+.btn-login { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.spinner {
+  width: 18px; height: 18px; flex: none; border-radius: 50%;
+  border: 2.5px solid rgb(255 255 255 / 0.4); border-top-color: #fff;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* รหัสผิด: ขอบแดง + เขย่าเบาๆ */
+.otp-cell.is-invalid { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+.otp-shake { animation: otp-shake 0.4s ease-in-out; }
+@keyframes otp-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .otp-shake { animation: none; }
+  .spinner { animation-duration: 1.6s; }
+}
+
+/* ตัวนับก่อนส่งใหม่: ข้อความจาง (ไม่ใช่ปุ่มที่กดไม่ได้) ครบแล้วเป็นลิงก์ .link สีม่วง */
+.resend-wait { padding: 8px 2px; font-size: 0.9rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+/* ภาพประกอบ: จอเตี้ยย่อรูปให้ทั้งสองคอลัมน์อยู่ในจอโดยไม่ต้องเลื่อน */
+@media (min-width: 1024px) {
+  .login-brand { justify-content: center; }
+}
+@media (min-width: 1024px) and (max-height: 780px) {
+  .login-frame { padding: 16px 0; }
+  .login-brand { gap: 14px; }
+  .login-headline { font-size: 1.7rem; }
+  .login-art { width: min(100%, 280px); margin-top: 0; }
+}
+
+/* มือถือ (< 768px): การ์ดอยู่บนสุด หัวข้อ + bullet ย่อไว้ใต้การ์ด ซ่อนภาพประกอบ */
+@media (max-width: 767px) {
+  .login-split { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .login-split .center { order: 1; margin: 0 auto; }
+  .login-brand {
+    order: 2; display: flex; flex-direction: column; gap: 10px;
+    width: calc(100% - 32px); max-width: 420px; padding: 0 8px; position: relative; z-index: 1;
+  }
+  .login-brand .brand-mark, .login-art { display: none; }
+  .login-headline { margin: 0; font-size: 1.05rem; font-weight: 600; line-height: 1.5; color: var(--ink); }
+  .login-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+  .login-points li { position: relative; padding-left: 16px; line-height: 1.6; }
+  .login-points li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+}
+
+/* ===================== หน้า login: ปรับอ่านง่าย + สมดุล (ทับกฎก่อนหน้า) ===================== */
+
+/* หัวข้อฝั่งซ้ายตัดเป็น 2 บรรทัดตามวรรค จอกว้างห้ามตัดกลางท่อน จอแคบให้ตัดได้เพื่อไม่ล้น */
+.login-headline .headline-line { display: block; }
+@media (min-width: 1024px) {
+  .login-headline .headline-line { white-space: nowrap; }
+}
+
+/* ข้อความเล็กใต้ช่องและข้อความยอมรับกฎ: อย่างน้อย 13px สี --muted
+   (คอนทราสต์บนการ์ด: มืด 8.2:1, สว่าง 6.7:1 ผ่าน WCAG AA) */
+.center .help,
+.center .legal { font-size: 0.8125rem; color: var(--muted); }
+.center .legal { line-height: 1.6; }
+
+/* ระยะจากข้อความใต้ช่องถึงปุ่ม "ส่งรหัสไปที่อีเมล" ลดลงราวครึ่ง:
+   ไม่จองบรรทัดว่างให้ข้อความแจ้งเตือนตอนยังไม่มีข้อความ (ยังอยู่ใน DOM ให้ role=alert ทำงาน) */
+.center .help { margin-top: 6px; }
+.center .stack .msg { margin-top: 4px; }
+.center .stack .msg:empty { min-height: 0; margin: 0; }
+.center .stack > div:has(> #email-help) { margin-bottom: 4px; }
+
+/* ภาพประกอบใหญ่ขึ้น ~22% (480px บน viewBox 392 เทียบเดิม 420 บน 420) ชิดซ้ายตรงแนวข้อความ
+   (viewBox ใน LoginArt ตัดขอบว่างออกแล้ว ขอบการ์ดใบซ้ายจึงตรงกับตัวหนังสือ) */
+@media (min-width: 1024px) {
+  .login-art { width: min(100%, 480px); margin-top: 4px; }
+  .login-split { align-items: center; }
+}
+@media (min-width: 1024px) and (max-height: 780px) {
+  .login-art { width: min(100%, 360px); }
+}
+
+/* ปุ่มทุกปุ่มในหน้า login สูงอย่างน้อย 44px (เป้าแตะบนมือถือ) */
+.login-frame .btn-primary,
+.login-frame .btn-secondary,
+.login-frame .google-wrap { min-height: 44px; }
+.login-frame .link { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* มือถือ (< 768px): การ์ดอยู่บนสุด ภาพประกอบซ่อน (กฎเดิมด้านบน) ลดระยะบนให้เห็นการ์ดทั้งใบโดยไม่ต้องเลื่อน */
+@media (max-width: 767px) {
+  .login-frame { padding-top: 60px; }
+  .login-art { display: none; }
+  .login-split .center > .mark { width: 52px; height: 52px; margin-bottom: 12px; }
+  .login-split .center > .mark svg { width: 34px; height: 34px; }
+}
