@@ -1,0 +1,96 @@
+/* ชิ้นส่วน UI กลาง: badge 5 tone, toast, กล่องยืนยัน, เมนู ⋯
+   โหลดหลังสุดใน main.jsx ใช้ตัวแปรสีจาก App.css / colors.css เท่านั้น (ใช้ได้ทั้งมืดและสว่าง) */
+
+/* ---------- Badge: success / warning / danger / neutral / info ----------
+   .badge ใน colors.css ทับสีตัวอักษรเป็นม่วงทุกป้าย จึงต้องใช้ selector สองคลาสให้ชนะ */
+.badge.badge-ok { background: var(--ok-bg); color: var(--ok-fg); box-shadow: inset 0 0 0 1px var(--ok-line); }
+.badge.badge-warn { background: var(--warn-bg); color: var(--warn-fg); box-shadow: inset 0 0 0 1px var(--warn-line); }
+.badge.badge-danger { background: var(--err-bg); color: var(--err-fg); box-shadow: inset 0 0 0 1px var(--err-line); }
+.badge.badge-muted { background: var(--chip-bg); color: var(--chip-fg); box-shadow: none; }
+.badge.badge-info { background: var(--primary-soft); color: var(--primary-text); box-shadow: none; }
+
+/* ---------- ปุ่ม ---------- */
+/* ปุ่มยืนยันการลบ/ระงับ: พื้นแดงทึบ ตัวอักษรสีพื้นการ์ด (ขาวในโหมดสว่าง น้ำเงินเข้มในโหมดมืด) */
+.btn.btn-danger-solid { background: var(--error); color: var(--card); border-color: var(--error); font-weight: 600; }
+.btn.btn-danger-solid:hover:not(:disabled) { filter: brightness(1.08); }
+/* หน้าแอดมิน: ปุ่มทุกปุ่มสูงอย่างน้อย 44px */
+.admin-shell .btn, .admin-shell .link, .admin-shell .tabs button { min-height: 44px; }
+.admin-shell .table-admin .cell-actions .btn { padding: 8px 14px; }
+.admin-shell .cell-actions { white-space: nowrap; }
+.admin-shell .cell-actions > * { vertical-align: middle; }
+
+/* ---------- เมนู ⋯ ---------- */
+.more { position: relative; display: inline-block; }
+.btn.more-btn { width: 44px; min-height: 44px; padding: 0; }
+.more-btn svg { width: 20px; height: 20px; fill: currentColor; }
+.more-menu {
+  position: fixed; z-index: 60; min-width: 200px; margin: 0; padding: 6px; list-style: none;
+  background: var(--card); border: 1px solid var(--line-strong); border-radius: 12px;
+  box-shadow: 0 12px 32px -12px rgb(var(--shadow-rgb) / 0.35);
+}
+.more-menu button {
+  display: flex; align-items: center; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px;
+  font: inherit; text-align: left; color: var(--ink); background: none; cursor: pointer; white-space: nowrap;
+}
+.more-menu button:hover, .more-menu button:focus-visible { background: var(--primary-soft); outline: none; }
+.more-menu button:disabled { color: var(--muted); cursor: not-allowed; background: none; }
+.more-menu button.is-danger { color: var(--err-fg); }
+.more-menu button.is-danger:hover, .more-menu button.is-danger:focus-visible { background: var(--err-bg); }
+
+/* ---------- Toast (มุมขวาล่าง หายเองใน 3 วิ) ---------- */
+.toasts {
+  position: fixed; z-index: 80; right: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  max-width: min(420px, calc(100vw - 32px)); pointer-events: none;
+}
+.toast {
+  display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 14px; pointer-events: auto;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line-strong); border-left-width: 4px; border-radius: 12px;
+  box-shadow: 0 12px 32px -12px rgb(var(--shadow-rgb) / 0.4); font-size: 0.9375rem; animation: toast-in 0.18s ease-out;
+}
+.toast-ok { border-left-color: var(--ok-fg); }
+.toast-error { border-left-color: var(--err-fg); }
+.toast svg { flex: none; width: 20px; height: 20px; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.toast-ok svg { stroke: var(--ok-fg); }
+.toast-error svg { stroke: var(--err-fg); }
+.toast span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.toast-x { flex: none; width: 32px; height: 32px; border: 0; border-radius: 8px; font-size: 1.25rem; line-height: 1; color: var(--muted); background: none; cursor: pointer; }
+.toast-x:hover { background: var(--field); color: var(--ink); }
+.toast-x:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+/* มือถือ: เว้นที่ให้แถบเมนูล่าง */
+@media (max-width: 767px) { .toasts { right: 12px; left: 12px; bottom: 84px; max-width: none; align-items: stretch; } }
+
+/* ---------- กล่องยืนยัน ---------- */
+.dlg-backdrop {
+  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px;
+  background: rgb(var(--shadow-rgb) / 0.55); animation: dlg-fade 0.15s ease-out;
+}
+.dlg {
+  width: min(460px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; padding: 24px;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 16px;
+  box-shadow: 0 24px 60px -20px rgb(var(--shadow-rgb) / 0.5); animation: dlg-in 0.18s ease-out;
+}
+.dlg-title { margin: 0 0 8px; font-size: 1.125rem; font-weight: 700; color: var(--ink); }
+.dlg-msg { margin: 0; color: var(--muted); line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.dlg-field { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+.dlg-field .field-label { margin: 0; }
+.dlg-field textarea { resize: vertical; min-height: 84px; }
+.dlg-field textarea[aria-invalid='true'] { border-color: var(--error); }
+.dlg-req { font-weight: 400; color: var(--muted); }
+.dlg-err { margin: 0; font-size: 0.875rem; color: var(--err-fg); }
+.dlg-hint { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+.dlg-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.btn.dlg-btn { min-height: 44px; padding: 10px 18px; }
+@media (max-width: 480px) { .dlg-actions .dlg-btn { flex: 1 1 auto; } }
+@keyframes dlg-fade { from { opacity: 0; } }
+@keyframes dlg-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .toast, .dlg, .dlg-backdrop { animation: none; } }
+
+/* ---------- หน้าแอดมิน: ชิ้นส่วนเฉพาะที่เพิ่มรอบนี้ ---------- */
+.row-error { margin: 6px 0 0; font-size: 0.875rem; color: var(--err-fg); }
+.cell-expiry { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cell-expiry.is-expired { color: var(--err-fg); font-weight: 600; }
+.cell-expiry.is-soon { color: var(--warn-fg); font-weight: 600; }
+.cell-reason { display: block; margin-top: 4px; font-size: 0.8125rem; color: var(--muted); white-space: normal; }
+.legend-extra { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 0.875rem; color: var(--muted); }
+.legend-extra strong { color: var(--ink); }

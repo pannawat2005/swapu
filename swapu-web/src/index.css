@@ -1,0 +1,15 @@
+/* รีเซ็ตพื้นฐานเท่านั้น (สีและตัวอักษรทั้งหมดอยู่ใน App.css / market.css) */
+body {
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: inherit;
+  font-weight: 700;
+}

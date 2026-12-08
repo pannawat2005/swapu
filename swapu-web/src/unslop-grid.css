@@ -1,0 +1,199 @@
+/* unslop: ระยะห่าง padding/margin/gap ปัดเข้ากริด 4px (สร้างจากสคริปต์ ค่า 1-2px คงเดิม) */
+.center { padding: 36px 28px 32px; }
+.mark { margin-bottom: 20px; }
+.sub { margin: 8px 0 16px; }
+.chips li { padding: 4px 16px; }
+.field-label { margin: 0 0 8px 2px; }
+.field { padding: 12px 16px; }
+.btn-primary { padding: 12px 20px; }
+.btn-secondary { gap: 12px; padding: 12px 20px; }
+.link { padding: 8px 2px; }
+.legal { margin: 24px 0 0; }
+.who { padding: 16px 16px; margin-bottom: 16px; }
+@media (max-width: 480px) {
+  .center { padding: 32px 20px 28px; }
+}
+.admin-side { padding: 16px 12px; }
+.admin-side-title { margin: 0 12px 8px; }
+.admin-nav a { padding: 12px 12px; }
+.admin-title { margin: 0 0 20px; }
+.todo-bar { gap: 16px; }
+.todo-card { gap: 16px; padding: 16px 20px; }
+.todo-clear { padding: 12px 20px; }
+.kpis { gap: 16px; }
+.kpi { padding: 16px 20px; }
+.kpi-n { margin: 8px 0 2px; }
+.dash-row { gap: 16px; }
+.panel { padding: 16px 20px; }
+.legend { margin: 16px 0 0; }
+.legend li { gap: 12px; }
+@media (max-width: 899px) {
+  .admin-menu-btn { gap: 12px; padding: 12px 16px; }
+}
+@media (max-width: 899px) {
+  .admin-side { padding: 20px 12px; }
+}
+@media (max-width: 640px) {
+  .kpis { gap: 12px; }
+}
+@media (max-width: 640px) {
+  .kpi { padding: 16px; }
+}
+@media (max-width: 640px) {
+  .kpi-label { padding-right: 40px; }
+}
+.menu-item-row { gap: 12px; }
+.cs-list-head { gap: 12px; }
+.cs-search { padding: 8px 16px; }
+.cs-rooms { padding: 8px; }
+.cs-room { padding: 12px; }
+.cs-head { gap: 12px 12px; padding: 12px 16px; }
+.cs-product { gap: 12px; padding: 8px 12px 8px 8px; }
+.cs-sell { padding: 8px 16px; }
+.cs-tip { padding: 8px 16px; }
+.cs-panel { padding: 12px 16px; }
+.cs-log { gap: 12px; }
+.day-sep { margin: 8px 0 2px; }
+.day-sep span { padding: 4px 12px; }
+.cs-empty-room { gap: 16px; }
+.cs-composer { gap: 8px; padding: 12px 16px 12px; }
+.cs-input { padding: 12px 16px; }
+.chips { margin: 0 -4px 20px; }
+@media (min-width: 1024px) {
+  .grid { gap: 20px; }
+}
+.toolbar { margin-bottom: 16px; }
+.chips { margin-bottom: 24px; padding: 2px 2px 8px; }
+.chip { gap: 8px; padding: 8px 16px; }
+.fresh { margin-bottom: 32px; }
+.hscroll { gap: 16px; }
+.static-page { gap: 20px; }
+@media (max-width: 640px) {
+  .site-footer { padding: 24px 16px 20px; }
+}
+.stack .msg { margin: 8px 0 0; }
+.stack .field-label { margin: 0 0 8px 2px; }
+.help { margin: 8px 2px 0; }
+@media (min-width: 1024px) {
+  .login-points { gap: 12px; }
+}
+@media (max-width: 380px) {
+  .otp-row { gap: 8px; }
+}
+.stack .admin-link { margin-top: -8px; }
+.nav-inner { padding: 12px 20px; }
+.brand { gap: 12px; }
+.nav-links a { padding: 8px 12px; }
+.btn { gap: 8px; padding: 8px 20px; }
+.btn.btn-block { padding: 12px 20px; }
+.toolbar { gap: 12px; margin-bottom: 20px; }
+.toolbar .field { padding: 12px 16px; }
+.grid { gap: 20px; }
+.card-body { padding: 12px 16px 16px; }
+.price-lg { margin: 8px 0 0; }
+.badges { gap: 8px; }
+.badge { padding: 2px 12px; }
+.gallery-thumbs { margin-top: 12px; }
+.info .badges { margin-bottom: 12px; }
+.desc { margin: 20px 0 0; }
+.facts { padding: 16px 16px; }
+.info .manage + .manage { margin-top: 16px; }
+.manage-actions { gap: 12px; margin-top: 8px; }
+.form { margin-top: 20px; gap: 20px; }
+.form-row { gap: 16px; }
+.form .msg { margin: 8px 2px 0; }
+.seg { gap: 8px; padding: 4px; }
+.seg label { padding: 12px; }
+.uploads { gap: 12px; }
+.cal-grid { gap: 4px; }
+.cal-legend { gap: 16px; }
+.quote { padding: 12px 16px; gap: 8px; }
+.tabs { gap: 8px; padding: 4px; }
+.rental { padding: 16px; gap: 12px; }
+.rental-top { gap: 16px; }
+.rental-actions { gap: 12px; }
+.heart { gap: 8px; padding: 8px 12px; }
+.heart-card { padding: 8px; }
+.contact-value { padding: 12px 16px; }
+.nav-badge { margin-left: 8px; padding: 0 8px; }
+.admin-badge { padding: 2px 12px; }
+.stat-title { margin: 0 0 12px; }
+.stat { padding: 16px 16px; }
+.table th { padding: 12px 16px; }
+.table td { padding: 12px 16px; }
+.cell-product { gap: 12px; }
+.category-add { margin: 0 0 20px; gap: 8px; }
+.review-form { padding: 16px; }
+.my-review { gap: 8px; }
+.report-form { padding: 16px; gap: 8px; }
+.report-sent { padding: 12px 16px; }
+.review { padding: 16px; }
+.review-delete { margin-top: 8px; padding: 8px 12px; }
+.report-top { gap: 12px; }
+.report-details { padding: 12px 16px; }
+.report-handle { gap: 8px; }
+.room { gap: 16px; }
+.chat-head { gap: 16px; padding: 16px 16px; }
+.chat-log { gap: 12px; }
+.chat-img-loading { padding: 40px 32px; }
+.chat-composer { padding: 12px 16px 16px; }
+.chat-attach { padding: 8px 16px; }
+.chat-attachment { gap: 12px; }
+.admin-entry { margin: 16px auto 0; }
+.credit-chip { gap: 8px; padding: 8px 12px; }
+.balance-card { padding: 20px 24px; }
+.credit-section { margin-top: 28px; }
+.packages { gap: 16px; margin-top: 12px; }
+.package { padding: 20px; }
+.tiers { margin: 12px 0 0; }
+.tiers li { padding: 12px 16px; }
+.pay { margin-top: 20px; }
+.qr { padding: 8px; }
+.pay-amount { margin: 8px 0 0; }
+.slip-current { gap: 8px; }
+.pkg-form { margin: 16px 0 0; }
+.tier-edit { margin: 12px 0; }
+.tier-edit li { gap: 16px; }
+.check-end { padding-bottom: 12px; }
+.cost-box { padding: 12px 16px; }
+.promo-backdrop { padding: 20px; }
+.promo-body { gap: 12px; }
+.promo-form { margin: 16px 0 20px; }
+@media (max-width: 640px) {
+  .credit-chip { padding: 4px 12px; }
+}
+@media (max-width: 640px) {
+  .promo-body { padding: 20px 20px 16px; }
+}
+@media (max-width: 640px) {
+  .table tr { padding: 12px 16px; }
+}
+@media (max-width: 640px) {
+  .nav-inner { gap: 12px; padding: 12px 16px; }
+}
+@media (max-width: 640px) {
+  .page { padding: 20px 16px 56px; }
+}
+@media (max-width: 640px) {
+  .form { padding: 20px; }
+}
+.nav-user { gap: 12px; }
+.menu-pop { padding: 8px; }
+.menu-head { padding: 12px 12px 12px; }
+.menu-item { padding: 8px 12px; }
+@media (max-width: 1100px) {
+  .nav-inner { gap: 12px 16px; }
+}
+.notice-item { padding: 16px 16px; }
+.notice-dot { margin-top: 8px; }
+.pd-side { gap: 16px; }
+.gallery-hint { padding: 4px 12px; }
+.pd-facts { margin: 0 0 16px; }
+.pd-price { margin: -8px 0 0; }
+.pd-card { gap: 16px; }
+.pd-actions { gap: 12px; }
+.pd-actions .heart.pd-save { padding: 12px 16px; }
+.safety ul { padding-left: 20px; }
+@media (max-width: 900px) {
+  .pd { gap: 24px; }
+}

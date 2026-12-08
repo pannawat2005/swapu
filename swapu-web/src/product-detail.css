@@ -1,0 +1,95 @@
+/* หน้ารายละเอียดสินค้า: ซ้าย = รูป + รายละเอียด, ขวา = ข้อมูลซื้อ (sticky), มือถือ = ปุ่มแชทติดล่างจอ
+   แยกไฟล์ โหลดหลัง market.css ใช้ตัวแปรสีของธีมเดิมทั้งหมด */
+.pd { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.85fr); gap: 36px; align-items: start; }
+.pd-main { min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+.pd-side { min-width: 0; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 84px; max-height: calc(100dvh - 100px); overflow-y: auto; scrollbar-width: thin; padding: 2px; }
+
+/* แกลเลอรี: รูปหลักคลิกเพื่อดูเต็มจอ */
+.gallery-zoom { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; border-radius: 20px; cursor: zoom-in; }
+.gallery-zoom:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.gallery-hint { position: absolute; right: 12px; bottom: 12px; padding: 5px 12px; border-radius: 999px; background: rgb(0 0 0 / 0.55); color: #fff; font-size: 0.8rem; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.gallery-zoom:hover .gallery-hint, .gallery-zoom:focus-visible .gallery-hint { opacity: 1; }
+.gallery-thumbs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+.gallery-thumbs button { flex: none; }
+
+/* รายละเอียดสินค้า */
+.pd-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 0 0 14px; }
+.pd-facts > div { padding: 12px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.pd-facts dt { font-size: 0.78rem; color: var(--muted); }
+.pd-facts dd { margin: 2px 0 0; font-weight: 500; overflow-wrap: anywhere; }
+.pd-section .desc { margin-top: 0; }
+
+/* ฝั่งขวา: ชื่อ + ราคาชิดกัน */
+.pd-side .badges { margin: 0; }
+.pd-title { margin: 2px 0 0; font-size: 1.55rem; line-height: 1.35; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.pd-price { margin: -6px 0 0; }
+.pd-side .deposit { margin: -8px 0 0; }
+
+/* การ์ดเดียว: ผู้ขาย + ปุ่ม */
+.pd-card { display: flex; flex-direction: column; gap: 14px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 10px 30px -22px rgb(var(--shadow-rgb) / 0.4); }
+.seller { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.user-avatar { flex: none; display: grid; place-items: center; border-radius: 999px; background-image: var(--primary-grad); color: #fff; font-weight: 700; }
+.user-avatar svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.seller-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.seller-name { font-weight: 700; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.seller-name:hover { color: var(--primary-hover); text-decoration: underline; }
+.pd-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+.pd-chat { flex: 1 1 auto; justify-content: center; padding-block: 12px; font-size: 1rem; }
+.pd-actions .heart.pd-save { flex: none; justify-content: center; padding: 10px 16px; border-radius: 12px; font-size: 0.95rem; font-weight: 600; }
+.pd-actions .heart.pd-save:not(.is-on) { color: var(--ink); border-color: var(--line); }
+.pd-actions-error { flex-basis: 100%; margin: 0; min-height: 0; }
+.contact-note { margin: 0; font-size: 0.9rem; color: var(--muted); }
+.contact-note .contact-value { color: var(--ink); overflow-wrap: anywhere; }
+
+/* กล่องความปลอดภัย + ลิงก์รายงานเล็กๆ ล่างสุด */
+.safety { padding: 12px 16px; border: 1px solid var(--ok-line); border-radius: 14px; background: var(--ok-soft); color: var(--ok); }
+.safety-title { margin: 0 0 4px; font-weight: 700; font-size: 0.9rem; }
+.safety ul { margin: 0; padding-left: 18px; font-size: 0.88rem; line-height: 1.6; }
+.report-quiet { text-align: center; }
+.report-quiet .report-toggle { font-size: 0.8rem; color: var(--faint); }
+.report-quiet .report-form { text-align: left; }
+
+/* สินค้าอื่น / คล้ายกัน */
+.related { margin-top: 44px; }
+
+/* ดูรูปเต็มจอ (ฉากหลังมืดเสมอ จึงใช้สีขาวตรงๆ ได้) */
+.lightbox { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgb(0 0 0 / 0.9); }
+.lightbox-img { max-width: 92vw; max-height: 86dvh; object-fit: contain; border-radius: 8px; }
+.lightbox-close, .lightbox-nav { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: rgb(255 255 255 / 0.16); color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.lightbox-close:hover, .lightbox-nav:hover { background: rgb(255 255 255 / 0.3); }
+.lightbox-close:focus-visible, .lightbox-nav:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.lightbox-close { top: 16px; right: 16px; font-size: 1.1rem; }
+.lightbox-nav { top: 50%; transform: translateY(-50%); font-size: 2rem; }
+.lightbox-prev { left: 16px; }
+.lightbox-next { right: 16px; }
+.lightbox-count { position: absolute; bottom: 16px; left: 0; right: 0; margin: 0; text-align: center; color: #fff; font-size: 0.9rem; }
+
+/* จอกลาง/มือถือ: รูปบน ข้อมูลล่าง ปุ่มแชทติดล่างจอ */
+@media (max-width: 900px) {
+  .pd { grid-template-columns: 1fr; gap: 22px; }
+  .pd-side { position: static; max-height: none; overflow: visible; padding: 0; }
+  .pd-main { display: contents; }
+  .pd-main .gallery { order: 1; }
+  .pd-side { order: 2; }
+  .pd-main .pd-section { order: 3; }
+  .pd-title { font-size: 1.35rem; }
+  .pd-has-bar { padding-bottom: 88px; }
+  .pd-has-bar .pd-actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; flex-wrap: wrap; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -10px 30px -18px rgb(var(--shadow-rgb) / 0.5); }
+  .pd-has-bar .pd-chat { padding-block: 12px; }
+  .lightbox-nav { width: 38px; height: 38px; }
+  .lightbox-prev { left: 8px; }
+  .lightbox-next { right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-hint { transition: none; }
+}
+
+/* รายละเอียดสินค้า (อยู่ใต้ชื่อ/ราคา ในคอลัมน์ขวา) */
+.pd-desc-box { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.pd-desc-title { margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+.pd-desc { margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.65; }
+.pd-desc.is-clamped { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ฟอร์มลงของให้เช่า: มัดจำอยู่นอกช่วงที่อนุญาต */
+.field.is-invalid { border-color: var(--error); }
+.hint.deposit-out { color: var(--error); }

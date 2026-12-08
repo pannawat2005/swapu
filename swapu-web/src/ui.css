@@ -1,0 +1,333 @@
+/* ชั้นดีไซน์ส่วนกลาง (ต่อจาก shop.css): หัวข้อหน้า ฟอร์ม ปุ่ม แท็บ หน้าว่าง รายการ และหน้าที่สำคัญ
+   ให้ทุกหน้าหน้าตาเดียวกับหน้าตลาดใหม่ import หลังสุดใน main.jsx ใช้ตัวแปรธีมทั้งหมด */
+
+/* ---------- พื้นฐาน: มุมโค้ง ปุ่ม ช่องกรอก ป้าย ---------- */
+.btn { border-radius: 12px; }
+.btn.btn-primary { background: var(--shop-hero-bg); }
+.btn.btn-primary:hover:not(:disabled) { background: var(--shop-hero-bg); filter: brightness(1.12); }
+.field { border-radius: 12px; }
+.badge { border-radius: 8px; font-weight: 600; padding: 3px 10px; }
+
+/* ---------- หัวข้อหน้า ---------- */
+.page-head { margin-bottom: 24px; }
+.page-title { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.01em; }
+.page-sub { font-size: 0.95rem; }
+
+/* หัวข้อพร้อมไอคอน (หน้าลงขาย) */
+.ui-head { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.ui-head .page-sub { margin-top: 2px; }
+.ui-head-icon { flex: none; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 18px; background: var(--shop-hero-bg); }
+.ui-head-icon svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ลิงก์ย้อนกลับเป็นปุ่มเล็ก */
+.crumb {
+  display: inline-flex; align-items: center; gap: 4px; margin-bottom: 16px; padding: 6px 14px 6px 10px;
+  font-size: 0.88rem; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+}
+.crumb:hover { color: var(--ink); border-color: var(--line-strong); }
+
+/* ---------- แท็บ ---------- */
+.tabs { gap: 2px; padding: 4px; border-radius: 12px; margin-bottom: 20px; }
+.tabs button { border-radius: 9px; padding: 8px 18px; }
+.tabs button:hover { color: var(--ink); }
+.tabs button.is-active { color: var(--primary-text, var(--primary)); font-weight: 600; }
+
+/* ---------- หน้าว่าง: วงกลมไอคอนด้านบน ---------- */
+.empty {
+  /* ไอคอนเปลี่ยนได้ด้วยคลาส .empty-* (ดู admin-ux.css) ค่าเริ่มต้น = กล่องพัสดุ */
+  --empty-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16z'/%3E%3Cpath d='M3.5 8 12 12.5 20.5 8M12 12.5v8'/%3E%3C/svg%3E");
+  position: relative; isolation: isolate; padding: 116px 24px 44px; border: 1px dashed var(--line-strong); }
+.empty::before {
+  content: ''; position: absolute; top: 40px; left: 50%; z-index: -1; width: 64px; height: 64px;
+  transform: translateX(-50%); border-radius: 50%; background: var(--primary-soft);
+}
+.empty::after {
+  content: ''; position: absolute; top: 57px; left: 50%; width: 30px; height: 30px; transform: translateX(-50%);
+  background: var(--primary-text, var(--primary));
+  -webkit-mask: var(--empty-icon) center / contain no-repeat;
+  mask: var(--empty-icon) center / contain no-repeat;
+}
+.empty-title { font-weight: 600; }
+.empty .btn { margin-top: 8px; }
+
+/* ---------- ฟอร์ม + คอลัมน์ข้าง ---------- */
+.form { max-width: none; margin-top: 0; padding: 28px; gap: 20px; border-radius: 20px; }
+.form-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; max-width: 1040px; }
+.form-layout-left { grid-template-columns: 300px minmax(0, 1fr); }
+.form-layout > .form { min-width: 0; }
+
+/* สวิตช์ ขาย/ให้เช่า */
+.seg { background: var(--field); border-radius: 14px; padding: 4px; }
+.seg label { padding: 11px; }
+.seg label.is-active { color: var(--primary-text, var(--primary)); font-weight: 600; background: var(--card); box-shadow: 0 1px 4px rgb(var(--shadow-rgb) / 0.12); }
+
+/* ตัวอย่างการ์ดในหน้าลงขาย */
+.form-preview { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 12px; }
+.form-preview-label { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.form-preview .pcard { max-width: 300px; }
+.form-tips { margin: 4px 0 0; padding: 14px 16px 14px 32px; font-size: 0.85rem; line-height: 1.6; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.form-tips li + li { margin-top: 6px; }
+
+/* ---------- โปรไฟล์ของฉัน: การ์ดตัวตน ---------- */
+.me-card {
+  position: sticky; top: 84px; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 0 20px 20px; text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+}
+.me-cover { align-self: stretch; height: 78px; margin: 0 -20px -38px; background: var(--shop-hero-bg); }
+.me-card .user-avatar { box-shadow: 0 0 0 4px var(--card); background: var(--primary-soft); background-image: none; color: var(--primary-text, var(--primary)); }
+.me-name { margin: 10px 0 0; font-size: 1.1rem; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.me-email { margin: 0; font-size: 0.82rem; color: var(--faint); overflow-wrap: anywhere; }
+.me-credits { margin: 10px 0 0; padding: 4px 14px; font-size: 0.85rem; color: var(--primary-text, var(--primary)); background: var(--primary-soft); border-radius: 999px; }
+.me-links { align-self: stretch; display: flex; flex-direction: column; margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--line); }
+.me-links a { padding: 10px 12px; border-radius: 10px; text-align: left; font-size: 0.92rem; color: var(--ink); text-decoration: none; }
+.me-links a::after { content: '›'; float: right; color: var(--faint); }
+.me-links a:hover { background: var(--primary-soft); }
+.me-links a:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
+
+/* ---------- รายการ (ประกาศของฉัน ฯลฯ) ---------- */
+.rows { gap: 10px; }
+.row-item { gap: 16px; padding: 14px; border-radius: 18px; transition: border-color 0.2s, box-shadow 0.2s; }
+.row-item:hover { border-color: var(--line-strong); box-shadow: 0 8px 22px -18px rgb(var(--shadow-rgb) / 0.5); }
+.row-thumb .thumb, .row-thumb img { width: 76px; height: 76px; border-radius: 12px; object-fit: cover; }
+.row-title { font-size: 1rem; font-weight: 600; }
+.row-main .card-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.row-actions .field-sm { width: auto; min-width: 140px; }
+
+/* ---------- หน้าสินค้า ---------- */
+.pd { gap: 32px; }
+.gallery-main { object-fit: contain; border-radius: 20px; }
+.gallery-thumbs button { border-radius: 12px; border-width: 2px; }
+.pd-head { display: flex; flex-direction: column; gap: 10px; padding: 22px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
+.pd-head .pd-title { margin: 0; font-size: 1.45rem; font-weight: 600; }
+.pd-head .pd-price { margin: 0; font-size: 2rem; }
+.pd-head .deposit { margin: -4px 0 0; color: var(--muted); }
+.pd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
+.pd-chips li { padding: 5px 12px; font-size: 0.85rem; color: var(--chip-fg); background: var(--chip-bg); border-radius: 999px; overflow-wrap: anywhere; }
+.pd-card { border-radius: 20px; padding: 18px; box-shadow: none; }
+.pd-card .user-avatar, .seller .user-avatar { background: var(--primary-soft); background-image: none; color: var(--primary-text, var(--primary)); }
+.pd-chat { border-radius: 12px; }
+.safety { border-radius: 16px; }
+.related { margin-top: 48px; }
+.related .section-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 14px; }
+
+/* ---------- เครดิต: การ์ดยอดคงเหลือใช้สีเดียวกับแบนเนอร์ตลาด ---------- */
+.cr-balance, :root[data-theme='dark'] .cr-balance { position: relative; overflow: hidden; isolation: isolate; background: var(--shop-hero-bg); padding: 28px 32px; border-radius: 24px; }
+.cr-balance::before { content: ''; position: absolute; z-index: -1; width: 280px; height: 280px; right: -60px; top: -140px; border-radius: 50%; background: var(--shop-hero-deco); }
+
+/* หน้าสินค้าบนมือถือ: แถบปุ่มแชทลอยเหนือแถบเมนูล่าง (ไม่ให้ถูกบัง) */
+@media (max-width: 760px) {
+  .pd-has-bar .pd-actions { bottom: calc(64px + env(safe-area-inset-bottom)); padding-bottom: 10px; }
+  .pd-has-bar { padding-bottom: 96px; }
+}
+
+/* ---------- จอเล็ก ---------- */
+@media (max-width: 900px) {
+  .form-layout, .form-layout-left { grid-template-columns: 1fr; }
+  .form-preview, .me-card { position: static; }
+  .form-preview { order: -1; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+  .form-preview-label { flex-basis: 100%; }
+  .form-preview .pcard { width: 170px; }
+  .form-tips { flex: 1 1 200px; margin: 0; }
+}
+@media (max-width: 640px) {
+  .page-title { font-size: 1.45rem; }
+  .ui-head-icon { width: 46px; height: 46px; border-radius: 14px; }
+  .form { padding: 18px; }
+  .form-preview .form-tips { display: none; }
+  .row-item { flex-wrap: wrap; }
+  .row-actions { flex-basis: 100%; justify-content: flex-start; }
+  .pd-head { padding: 18px; }
+  .pd-head .pd-price { font-size: 1.7rem; }
+}
+
+/* ===================== แก้จากรายการตรวจเว็บ ===================== */
+
+/* ข้อ 1: กล่องขวาหน้าสินค้าไม่มี scroll ซ้อนในตัว (เดิม max-height + overflow ทำให้ปุ่มจอง/แชท/รายงานถูกซ่อน) */
+@media (min-width: 901px) {
+  .pd-side { position: static; max-height: none; overflow: visible; }
+}
+
+/* ข้อ 20: skeleton ตอนโหลดหน้าสินค้า */
+.pd-skel-img { aspect-ratio: 4 / 3; border-radius: 20px; }
+.pd-skel-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.pd-skel-head { height: 190px; border-radius: 20px; }
+.pd-skel-card { height: 150px; border-radius: 20px; }
+
+/* ข้อ 13: ข้อความแจ้งบนหน้าตลาด (เช่น ถูกพากลับจากหน้าแอดมิน) */
+.notice-warn { background: var(--warn-soft); color: var(--warn-fg); border: 1px solid var(--warn-line); }
+.shop-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; }
+.shop-notice button { flex: none; width: 28px; height: 28px; padding: 0; font: inherit; font-size: 1.1rem; line-height: 1; color: inherit; background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
+.shop-notice button:hover { background: var(--warn-bg); }
+.shop-notice button:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+
+/* ข้อ 2: ข้อความเลยกำหนดคืน */
+.rental-overdue { margin: 0; }
+
+/* ข้อ 14: แพ็กเครดิตเต็มแถว (auto-fit ไม่เหลือช่องว่าง) และตารางราคากว้างเต็ม */
+.cr-packages { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.cr-table-wrap { max-width: none; }
+
+/* ข้อ 8: หัวห้องแชทช่วงจอกลาง (คอลัมน์ห้องแคบ ~400px) — การ์ดสินค้าเหลือแค่รูป ปุ่ม "ขายแล้ว" ขึ้นแถวใหม่ ปุ่ม ⋯ อยู่แถวแรก */
+.cs-who { flex: 0 1 auto; }
+.cs-who-name { max-width: 200px; }
+@media (min-width: 768px) and (max-width: 1100px) {
+  /* การ์ดสินค้ายืดเต็มที่ว่างที่เหลือในแถวแรก (basis 0 จึงไม่ดัน ⋯ ตกบรรทัด) ชื่อ/ราคาตัดด้วย … ซ่อนแค่ป้ายประเภท */
+  .cs-product { flex: 1 1 0; min-width: 0; max-width: 300px; padding: 4px 10px 4px 4px; }
+  .cs-product-text { display: flex; flex-direction: column; min-width: 0; }
+  .cs-product-text strong, .cs-product-text .card-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cs-product-text .badge { display: none; }
+  .cs-sell { order: 6; flex: 1 1 100%; }
+}
+
+/* ข้อ 9: ชื่อสินค้าในรายการแชทอ่านง่ายขึ้น */
+.cs-product-line { font-size: 0.85rem; color: var(--muted); }
+
+/* ความสูงเมนูบนจริงช่วง 761–1100px (สองแถว) ใช้คำนวณความสูงหน้าแชท ไม่ให้ช่องพิมพ์ล้นจอ */
+@media (max-width: 1100px) and (min-width: 761px) {
+  :root, :root[data-theme] { --nav-h: 120px; }
+}
+
+/* ข้อ 16: ไอคอนหน้าว่างตามเนื้อหา (ฝั่งผู้ใช้) */
+.empty-rentals {
+  --empty-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15' rx='3'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E");
+}
+.empty-bell {
+  --empty-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9zM10 19a2 2 0 0 0 4 0'/%3E%3C/svg%3E");
+}
+.empty-heart {
+  --empty-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7-4.3-9-8.7C1.6 8.2 3.3 5 6.4 5c1.9 0 3.1.9 3.7 2h3.8c.6-1.1 1.8-2 3.7-2 3.1 0 4.8 3.2 3.4 6.3C19 15.7 12 20 12 20z'/%3E%3C/svg%3E");
+}
+
+/* หัวใจที่บันทึกแล้ว: โหมดมืด --err-bg โปร่งใส วางทับ --card ก่อนเพื่อให้เห็นชัดบนรูปทุกสี */
+.heart.is-on { background: linear-gradient(var(--err-bg), var(--err-bg)), var(--card); }
+
+/* หัวห้องแชท 768–900px: แถวแรกแคบเกินกว่าจะใส่การ์ดสินค้า ให้การ์ดลงแถวที่สองเต็มกว้าง (เหมือนมือถือ) ⋯ ยังอยู่แถวแรก */
+@media (min-width: 768px) and (max-width: 900px) {
+  .cs-product { order: 5; flex: 1 1 100%; max-width: none; }
+  .cs-head > :last-child { margin-left: auto; }
+}
+
+/* ข้อความใต้ปุ่มที่ยังกดไม่ได้: บอกว่าต้องทำอะไรก่อน */
+.btn-hint { margin: -4px 0 0; font-size: 0.85rem; text-align: center; color: var(--muted); }
+.booking-done:focus { outline: none; }
+.booking-done:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ประกาศของผู้ใช้เอง: ป้ายบนรูป + ขอบม่วงอ่อน (การ์ด) และแถบบอกในหน้ารายละเอียด */
+.pcard-mine .pcard-link { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary-soft); }
+.pcard-mine-tag {
+  position: absolute; left: 8px; bottom: 8px; padding: 3px 10px; border-radius: 8px;
+  font-size: 0.75rem; font-weight: 600; line-height: 1.5; color: #fff; background: var(--shop-hero-bg);
+}
+.pd-mine {
+  display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 16px; border-radius: 16px;
+  font-size: 0.9rem; color: var(--primary-text, var(--primary)); background: var(--primary-soft);
+}
+.pd-mine svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.pd-mine strong { font-weight: 600; }
+
+/* ===================== หน้า login: ขั้นกรอกรหัส OTP ===================== */
+
+/* ใต้หัวข้อ: บรรทัด 1 อีเมล (ตัวหนา) บรรทัด 2 อายุรหัส ไม่ให้ "นาที" ตกบรรทัดเดี่ยว */
+.otp-sub { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.otp-sub strong { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.otp-sub-ttl { white-space: nowrap; }
+
+/* ปุ่มเข้าสู่ระบบ: ยังกรอกไม่ครบ = จางชัดเจน, กำลังตรวจ = ทึบ + spinner */
+.center .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; filter: none; transform: none; }
+.center .btn-primary[aria-busy='true'] { opacity: 1; cursor: progress; background: var(--shop-hero-bg); }
+.btn-login { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.spinner {
+  width: 18px; height: 18px; flex: none; border-radius: 50%;
+  border: 2.5px solid rgb(255 255 255 / 0.4); border-top-color: #fff;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* รหัสผิด: ขอบแดง + เขย่าเบาๆ */
+.otp-cell.is-invalid { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+.otp-shake { animation: otp-shake 0.4s ease-in-out; }
+@keyframes otp-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .otp-shake { animation: none; }
+  .spinner { animation-duration: 1.6s; }
+}
+
+/* ตัวนับก่อนส่งใหม่: ข้อความจาง (ไม่ใช่ปุ่มที่กดไม่ได้) ครบแล้วเป็นลิงก์ .link สีม่วง */
+.resend-wait { padding: 8px 2px; font-size: 0.9rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+/* ภาพประกอบ: จอเตี้ยย่อรูปให้ทั้งสองคอลัมน์อยู่ในจอโดยไม่ต้องเลื่อน */
+@media (min-width: 1024px) {
+  .login-brand { justify-content: center; }
+}
+@media (min-width: 1024px) and (max-height: 780px) {
+  .login-frame { padding: 16px 0; }
+  .login-brand { gap: 14px; }
+  .login-headline { font-size: 1.7rem; }
+  .login-art { width: min(100%, 280px); margin-top: 0; }
+}
+
+/* มือถือ (< 768px): การ์ดอยู่บนสุด หัวข้อ + bullet ย่อไว้ใต้การ์ด ซ่อนภาพประกอบ */
+@media (max-width: 767px) {
+  .login-split { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .login-split .center { order: 1; margin: 0 auto; }
+  .login-brand {
+    order: 2; display: flex; flex-direction: column; gap: 10px;
+    width: calc(100% - 32px); max-width: 420px; padding: 0 8px; position: relative; z-index: 1;
+  }
+  .login-brand .brand-mark, .login-art { display: none; }
+  .login-headline { margin: 0; font-size: 1.05rem; font-weight: 600; line-height: 1.5; color: var(--ink); }
+  .login-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+  .login-points li { position: relative; padding-left: 16px; line-height: 1.6; }
+  .login-points li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+}
+
+/* ===================== หน้า login: ปรับอ่านง่าย + สมดุล (ทับกฎก่อนหน้า) ===================== */
+
+/* หัวข้อฝั่งซ้ายตัดเป็น 2 บรรทัดตามวรรค จอกว้างห้ามตัดกลางท่อน จอแคบให้ตัดได้เพื่อไม่ล้น */
+.login-headline .headline-line { display: block; }
+@media (min-width: 1024px) {
+  .login-headline .headline-line { white-space: nowrap; }
+}
+
+/* ข้อความเล็กใต้ช่องและข้อความยอมรับกฎ: อย่างน้อย 13px สี --muted
+   (คอนทราสต์บนการ์ด: มืด 8.2:1, สว่าง 6.7:1 ผ่าน WCAG AA) */
+.center .help,
+.center .legal { font-size: 0.8125rem; color: var(--muted); }
+.center .legal { line-height: 1.6; }
+
+/* ระยะจากข้อความใต้ช่องถึงปุ่ม "ส่งรหัสไปที่อีเมล" ลดลงราวครึ่ง:
+   ไม่จองบรรทัดว่างให้ข้อความแจ้งเตือนตอนยังไม่มีข้อความ (ยังอยู่ใน DOM ให้ role=alert ทำงาน) */
+.center .help { margin-top: 6px; }
+.center .stack .msg { margin-top: 4px; }
+.center .stack .msg:empty { min-height: 0; margin: 0; }
+.center .stack > div:has(> #email-help) { margin-bottom: 4px; }
+
+/* ภาพประกอบใหญ่ขึ้น ~22% (480px บน viewBox 392 เทียบเดิม 420 บน 420) ชิดซ้ายตรงแนวข้อความ
+   (viewBox ใน LoginArt ตัดขอบว่างออกแล้ว ขอบการ์ดใบซ้ายจึงตรงกับตัวหนังสือ) */
+@media (min-width: 1024px) {
+  .login-art { width: min(100%, 480px); margin-top: 4px; }
+  .login-split { align-items: center; }
+}
+@media (min-width: 1024px) and (max-height: 780px) {
+  .login-art { width: min(100%, 360px); }
+}
+
+/* ปุ่มทุกปุ่มในหน้า login สูงอย่างน้อย 44px (เป้าแตะบนมือถือ) */
+.login-frame .btn-primary,
+.login-frame .btn-secondary,
+.login-frame .google-wrap { min-height: 44px; }
+.login-frame .link { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* มือถือ (< 768px): การ์ดอยู่บนสุด ภาพประกอบซ่อน (กฎเดิมด้านบน) ลดระยะบนให้เห็นการ์ดทั้งใบโดยไม่ต้องเลื่อน */
+@media (max-width: 767px) {
+  .login-frame { padding-top: 60px; }
+  .login-art { display: none; }
+  .login-split .center > .mark { width: 52px; height: 52px; margin-bottom: 12px; }
+  .login-split .center > .mark svg { width: 34px; height: 34px; }
+}

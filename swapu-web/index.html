@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta name="theme-color" content="#f2f4ff" />
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // ตั้งธีมก่อนวาดหน้า กันหน้าจอกะพริบสว่างวาบตอนเปิดในโหมดมืด
+      try {
+        var t = localStorage.getItem('swapu_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
+    <title>SwapU – ตลาดนักศึกษา มจพ.</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+/* unslop: หน้า login ใช้ปุ่มและมุมมนชุดเดียวกับทั้งเว็บ ฝั่งซ้ายเงียบลง
+   โหลดหลัง unslop-details.css (ต้องชนะ login.css และ App.css) */
+.btn-primary { border-radius: 10px; font-weight: 600; }
+.btn-secondary { border-radius: 10px; }
+.btn-secondary:hover { border-color: var(--line-strong); }
+.center { border-radius: 20px; }
+
+/* หัวข้อฟอร์มและฝั่งซ้าย: น้ำหนัก 600 ขนาดลดลง */
+.title { font-weight: 600; }
+
+@media (min-width: 1024px) {
+  .login-headline { font-size: 2rem; font-weight: 600; line-height: 1.4; }
+  .login-brand .brand-mark { border-radius: 16px; }
+  /* bullet เป็นจุดเล็ก แทนเครื่องหมายถูกที่หมุนด้วย CSS */
+  .login-points li { padding-left: 20px; }
+  .login-points li::before { top: 0.7em; width: 6px; height: 6px; border: 0; border-radius: 50%; background: var(--primary); transform: none; }
+}
+
+/* ภาพประกอบ: กรอบแชตใช้เส้นสีกลางเหมือนการ์ด ไม่ใช้เส้นม่วงโปร่ง */
+.art-chat rect, .art-chat path { stroke: var(--line-strong); }

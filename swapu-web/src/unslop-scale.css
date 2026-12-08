@@ -1,0 +1,180 @@
+/* unslop: ขนาดตัวอักษรเหลือ 12 ขั้น และ radius เหลือ 4/10/12/16/20/24 (สร้างจากสคริปต์ ไม่แตะ 999px/50%) */
+body { font-size: 1rem; }
+.back { font-size: 0.8125rem; }
+.center { border-radius: 24px; }
+.title { font-size: 1.75rem; }
+.sub { font-size: 0.9375rem; }
+.chips li { font-size: 0.8125rem; }
+.field-label { font-size: 0.875rem; }
+.field { border-radius: 16px; }
+.field.otp { font-size: 1.5rem; }
+.btn-primary { border-radius: 16px; }
+.btn-secondary { font-size: 0.9375rem; border-radius: 16px; }
+.divider { font-size: 0.8125rem; }
+.link { font-size: 0.875rem; }
+.msg { font-size: 0.875rem; }
+.legal { font-size: 0.75rem; }
+.who { border-radius: 16px; }
+.who b { font-size: 1rem; }
+.who span { font-size: 0.875rem; }
+.admin-side { border-radius: 20px; }
+.admin-side-title { font-size: 0.75rem; }
+.admin-nav a { font-size: 0.9375rem; }
+.todo-n { font-size: 2rem; }
+.kpi { border-radius: 20px; }
+.kpi-label { font-size: 0.875rem; }
+.kpi-delta { font-size: 0.8125rem; }
+.panel { border-radius: 20px; }
+.legend li { font-size: 0.875rem; }
+.legend-pct { font-size: 0.8125rem; }
+@media (max-width: 899px) {
+  .admin-menu-btn { border-radius: 16px; }
+}
+@media (max-width: 899px) {
+  .admin-side { border-radius: 0 20px 20px 0; }
+}
+@media (max-width: 640px) {
+  .kpi-n { font-size: 1.5rem; }
+}
+@media (max-width: 640px) {
+  .kpi-label { font-size: 0.8125rem; }
+}
+.cs-search { font-size: 0.9375rem; }
+.cs-room { border-radius: 16px; }
+.cs-product-line { font-size: 0.75rem; }
+.cs-preview { font-size: 0.875rem; }
+.cs-back { font-size: 1.5rem; }
+.cs-product { border-radius: 16px; }
+.cs-product-text strong { font-size: 0.875rem; }
+.cs-sell { font-size: 0.875rem; }
+.cs-tip { font-size: 0.8125rem; }
+.cs-tip-close { font-size: 0.8125rem; }
+.cs-input { font-size: 1rem; border-radius: 20px; }
+.cs-blocked { font-size: 0.9375rem; }
+.chip { font-size: 0.875rem; }
+.section-title { font-size: 1.125rem; }
+.footer-tag { font-size: 0.875rem; }
+.footer-links a { font-size: 0.9375rem; }
+.footer-copy { font-size: 0.8125rem; }
+.type-badges .badge { font-size: 0.8125rem; }
+.id-suffix { font-size: 0.8125rem; }
+.help { font-size: 0.8125rem; }
+@media (min-width: 1024px) {
+  .login-headline { font-size: 2rem; }
+}
+@media (max-width: 380px) {
+  .id-field .field { font-size: 0.9375rem; }
+}
+.brand { font-size: 1.25rem; }
+.nav-links a { font-size: 0.9375rem; }
+.nav-name { font-size: 0.875rem; }
+.btn { font-size: 0.9375rem; }
+.page-title { font-size: 1.5rem; }
+.page-sub { font-size: 0.9375rem; }
+.crumb { font-size: 0.875rem; }
+.notice { font-size: 0.9375rem; }
+.empty-title { font-size: 1.125rem; }
+.toolbar .field { font-size: 0.9375rem; }
+.result-count { font-size: 0.875rem; }
+.card { border-radius: 20px; }
+.thumb-empty { font-size: 0.875rem; }
+.card-title { font-size: 1rem; }
+.card-meta { font-size: 0.8125rem; }
+.price { font-size: 1.125rem; }
+.price-lg { font-size: 1.75rem; }
+.pager { font-size: 0.9375rem; }
+.deposit { font-size: 0.9375rem; }
+.facts { border-radius: 16px; }
+.facts dt { font-size: 0.75rem; }
+.seg { border-radius: 16px; }
+.upload { border-radius: 16px; }
+.upload-add { font-size: 0.875rem; }
+.field-sm { font-size: 0.875rem; }
+.cal-nav { font-size: 1.25rem; }
+.cal-day { font-size: 0.875rem; }
+.cal-legend { font-size: 0.75rem; }
+.quote { border-radius: 16px; font-size: 0.875rem; }
+.quote-total { font-size: 1rem; }
+.tabs { border-radius: 16px; }
+.tabs button { font-size: 0.9375rem; }
+.rental-facts { font-size: 0.875rem; }
+.rental-facts dt { font-size: 0.75rem; }
+.heart { font-size: 0.875rem; }
+.contact-line { font-size: 0.875rem; }
+.admin-tabs a { font-size: 0.9375rem; }
+.stat-title { font-size: 1rem; }
+.stat-n { font-size: 1.75rem; }
+.stat-l { font-size: 0.8125rem; }
+.table { font-size: 0.875rem; }
+.table th { font-size: 0.75rem; }
+.stars b { font-size: 0.875rem; }
+.stars-count, .stars-none { font-size: 0.8125rem; }
+.star-input button { font-size: 2rem; }
+.star-input button:focus-visible { border-radius: 10px; }
+.review-form { border-radius: 16px; }
+.report-toggle { font-size: 0.875rem; }
+.report-form { border-radius: 16px; }
+.report-sent { font-size: 0.875rem; }
+.avatar { font-size: 1.75rem; }
+.review { border-radius: 16px; }
+.review-delete { font-size: 0.8125rem; }
+.room-product { font-size: 0.875rem; }
+.room-preview { font-size: 0.875rem; }
+.chat-safety { font-size: 0.8125rem; }
+.chat-banner { font-size: 0.875rem; }
+.chat-empty { font-size: 0.875rem; }
+.bubble-ok { font-size: 0.8125rem; border-radius: 10px; }
+.bubble-wait { font-size: 0.75rem; }
+.bubble-time { font-size: 0.75rem; }
+.bubble-confirm { font-size: 0.875rem; }
+.bubble-system, .bubble-system { font-size: 0.8125rem; }
+.chat-img-loading { font-size: 0.8125rem; }
+.chat-attach { font-size: 0.875rem; }
+.chat-attachment { font-size: 0.875rem; }
+.report-view { font-size: 0.8125rem; }
+.admin-entry { font-size: 0.8125rem; }
+.credit-chip { font-size: 0.875rem; }
+.balance-label { font-size: 0.875rem; }
+.balance-n { font-size: 2.5rem; }
+.package { border-radius: 20px; }
+.package-credits span { font-size: 0.875rem; }
+.package-price { font-size: 1.25rem; }
+.qr-loading { font-size: 0.875rem; }
+.order-banner { border-radius: 16px; }
+.check { font-size: 0.9375rem; }
+.cost-box { border-radius: 16px; font-size: 0.9375rem; }
+.expiry { font-size: 0.8125rem; }
+.promo { border-radius: 24px; }
+.promo-x { font-size: 1.5rem; }
+.promo-title { font-size: 1.5rem; }
+.promo-never { font-size: 0.8125rem; }
+.promo-preview { border-radius: 16px; }
+@media (max-width: 640px) {
+  .credit-chip { font-size: 0.875rem; }
+}
+@media (max-width: 640px) {
+  .promo-title { font-size: 1.25rem; }
+}
+@media (max-width: 640px) {
+  .table td[data-label]::before { font-size: 0.75rem; }
+}
+.menu-item { font-size: 0.9375rem; }
+.notice-body { font-size: 0.9375rem; }
+.gallery-hint { font-size: 0.8125rem; }
+.pd-facts > div { border-radius: 16px; }
+.pd-facts dt { font-size: 0.75rem; }
+.pd-title { font-size: 1.5rem; }
+.pd-card { border-radius: 20px; }
+.pd-actions .heart.pd-save { font-size: 0.9375rem; }
+.contact-note { font-size: 0.875rem; }
+.safety { border-radius: 16px; }
+.safety-title { font-size: 0.875rem; }
+.safety ul { font-size: 0.875rem; }
+.report-quiet .report-toggle { font-size: 0.8125rem; }
+.lightbox-img { border-radius: 10px; }
+.lightbox-close, .lightbox-nav { font-size: 1.5rem; }
+.lightbox-close { font-size: 1.125rem; }
+.lightbox-count { font-size: 0.875rem; }
+@media (max-width: 900px) {
+  .pd-title { font-size: 1.25rem; }
+}

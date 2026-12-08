@@ -1,0 +1,83 @@
+/* ระบบสี (โหลดหลังสุด จึงทับค่าใน App.css/market.css โดยไม่ต้องแก้ไฟล์เหล่านั้น)
+   - ม่วงเต็มสีเฉพาะปุ่ม action หลัก (.btn-primary)
+   - สถานะที่เลือก = พื้นม่วงอ่อน + ตัวอักษรม่วง (--primary-soft / --primary-text)
+   - ราคา = สีเข้มของธีม (--price) ตัวหนา
+   - ประเภทสินค้า: ขาย = ม่วงอ่อน (--sale-*), ให้เช่า = อำพันอ่อน (--rent-*)
+   ใช้ตัวแปรชุดเดียวกันทั้งโหมดสว่างและมืด */
+:root,
+:root[data-theme='light'] {
+  --primary: #6d28d9;
+  --primary-hover: #5b21b6;
+  --primary-soft: #ede9fe;
+  --primary-text: #5b21b6;
+  --primary-grad: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+  --primary-grad-hover: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
+  --primary-disabled: #b9a8ee;
+  --glow-rgb: 109 40 217;
+  --bg-glow-1: rgb(124 58 237 / 0.16);
+  --bg-glow-3: rgb(167 139 250 / 0.16);
+
+  --ink: #0f172a;      /* slate-900 */
+  --muted: #475569;    /* slate-600 */
+  --faint: #596579;    /* เข้มกว่า slate-500 เล็กน้อย ให้ผ่าน AA บนพื้นอ่อนทุกชั้น */
+  --price: #0f172a;
+
+  --sale-bg: #ede9fe;
+  --sale-fg: #5b21b6;
+  --rent-bg: #fef3c7;
+  --rent-fg: #92400e;
+  --rent-line: #fcd34d;
+}
+
+:root[data-theme='dark'] {
+  --primary: #a78bfa;
+  --primary-hover: #c4b5fd;
+  --primary-soft: rgb(167 139 250 / 0.18);
+  --primary-text: #c4b5fd;
+  --primary-grad: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+  --primary-grad-hover: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  --primary-disabled: #3b2f78;
+  --glow-rgb: 167 139 250;
+  --bg-glow-1: rgb(124 58 237 / 0.28);
+  --bg-glow-3: rgb(167 139 250 / 0.2);
+
+  --price: #f8fafc;
+
+  --sale-bg: rgb(167 139 250 / 0.18);
+  --sale-fg: #c4b5fd;
+  --rent-bg: rgb(251 191 36 / 0.15);
+  --rent-fg: #fcd34d;
+  --rent-line: rgb(251 191 36 / 0.38);
+}
+
+/* ราคา */
+.price { color: var(--price); font-weight: 700; }
+
+/* ป้ายประเภท (ขาย/ให้เช่า) ใช้คู่สีเดียวกันทุกหน้า ส่วนสถานะอื่นใช้ .badge-warn / .badge-info แทน */
+.badge-sale { background: var(--sale-bg); color: var(--sale-fg); box-shadow: none; }
+.badge-rent { background: var(--rent-bg); color: var(--rent-fg); box-shadow: inset 0 0 0 1px var(--rent-line); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-fg); box-shadow: inset 0 0 0 1px var(--warn-line); }
+.badge-info { background: var(--primary-soft); color: var(--primary-text); }
+.badge { color: var(--primary-text); }
+
+/* สถานะที่เลือก: พื้นม่วงอ่อน + ตัวอักษรม่วง */
+.nav-links a.active,
+.tabs button.is-active,
+.admin-tabs a.active,
+.seg label.is-active { background: var(--primary-soft); color: var(--primary-text); }
+.chip.is-active { background: var(--primary-soft); background-image: none; color: var(--primary-text); border-color: rgb(var(--glow-rgb) / 0.45); box-shadow: none; font-weight: 700; }
+.chip.is-active:hover { color: var(--primary-text); }
+.cal-day.is-start, .cal-day.is-end { background: var(--primary-soft); color: var(--primary-text); font-weight: 700; box-shadow: inset 0 0 0 2px var(--primary); }
+.cal-day.is-start:hover, .cal-day.is-end:hover { background: var(--primary-soft); }
+.dot-sel { background: var(--primary-soft); box-shadow: inset 0 0 0 2px var(--primary); }
+.notice-item.is-unread .notice-dot { background: var(--primary); }
+
+/* avatar: ม่วงอ่อน ไม่ใช่ปุ่ม จึงไม่ใช้สีเต็ม */
+.avatar, .user-avatar, .avatar-btn { background-image: none; background: var(--primary-soft); color: var(--primary-text); }
+.avatar-btn { box-shadow: inset 0 0 0 1px rgb(var(--glow-rgb) / 0.3); }
+.avatar-btn:hover, .avatar-btn[aria-expanded='true'] { box-shadow: inset 0 0 0 1px var(--primary), 0 0 14px -3px rgb(var(--glow-rgb) / 0.5); }
+
+.balance-card .btn-primary, .balance-card .btn.btn-primary { color: #5b21b6; }
+
+/* แถวหมวดหมู่ให้ขอบซ้ายตรงกับช่องค้นหา: เผื่อที่ให้วงโฟกัสด้วย padding แล้วดึงกลับด้วย margin ติดลบ */
+.chips { padding: 4px 4px 8px; margin: 0 -4px 18px; scroll-padding-inline: 4px; }
