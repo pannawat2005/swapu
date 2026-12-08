@@ -1,19 +1,26 @@
 <?php
 
-namespace App\Http\Controllers;
+// ============================================================================
+// ไฟล์: swapu-api/app/Http/Controllers/AnnouncementController.php
+// หน้าที่: API ป๊อปอัปประกาศ/โปรโมชันฝั่งผู้ใช้ (ใช้ใน components/AnnouncementModal.jsx)
+// เส้นทาง: GET /api/announcements/active, POST /api/announcements/{announcement}/dismiss
+// ============================================================================
 
-use App\Models\Announcement;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+namespace App\Http\Controllers; // ที่อยู่ของคลาส
+
+use App\Models\Announcement; // Model ประกาศ
+use Illuminate\Http\JsonResponse; // ชนิดผลลัพธ์ JSON
+use Illuminate\Http\Request; // คำขอ HTTP
+use Illuminate\Support\Facades\DB; // query ฐานข้อมูลตรงๆ
 
 class AnnouncementController extends Controller
 {
     // ประกาศ/โปสเตอร์ที่ควรเด้งให้ฉันตอนนี้ (อันเดียว ลำดับความสำคัญสูงสุด) หรือ null
     public function active(Request $request): JsonResponse
     {
-        $a = Announcement::nextFor($request->user());
+        $a = Announcement::nextFor($request->user()); // หาประกาศที่เหมาะกับผู้ใช้นี้
 
+        // ตอบกลับ (ไม่มีประกาศ = null)
         return response()->json(['data' => $a ? [
             'id' => $a->id,
             'title' => $a->title,
@@ -27,6 +34,7 @@ class AnnouncementController extends Controller
     // กด "ไม่ต้องแสดงอีก": จำฝั่งเซิร์ฟเวอร์ จึงไม่เด้งซ้ำแม้ล็อกอินจากเครื่องอื่น
     public function dismiss(Request $request, Announcement $announcement): JsonResponse
     {
+        // บันทึกลงตาราง announcement_dismissals (ถ้ามีแล้วไม่ทำซ้ำ)
         DB::table('announcement_dismissals')->insertOrIgnore([
             'announcement_id' => $announcement->id,
             'user_id' => $request->user()->id,

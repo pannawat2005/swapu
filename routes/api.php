@@ -16,6 +16,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RentalController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\TradeController;
 use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\EnsureAdmin;
@@ -58,6 +59,8 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
 
         Route::get('products', [Admin\ProductController::class, 'index']);
         Route::post('products/{id}/restore', [Admin\ProductController::class, 'restore'])->whereNumber('id');
+        // ลบโดยแอดมิน: ต้องมีเหตุผล และแจ้งเจ้าของประกาศ (ไม่ใช้ DELETE /products/{id} ของผู้ใช้)
+        Route::delete('products/{product}', [Admin\ProductController::class, 'destroy']);
 
         Route::get('conversations/{conversation}', [Admin\ConversationController::class, 'show']);
 
@@ -71,6 +74,8 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
         Route::delete('packages/{package}', [Admin\PackageController::class, 'destroy']);
         Route::get('tiers', [Admin\TierController::class, 'index']);
         Route::put('tiers', [Admin\TierController::class, 'replace']);
+        Route::get('deposit-tiers', [Admin\DepositTierController::class, 'index']);
+        Route::put('deposit-tiers', [Admin\DepositTierController::class, 'replace']);
         Route::post('users/{user}/credits', [Admin\UserController::class, 'credits']);
 
         // ประกาศ/โปสเตอร์ป๊อปอัป (แก้ไขใช้ POST เพราะส่งรูปแบบ multipart)
@@ -94,6 +99,9 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
     Route::get('products', [ProductController::class, 'index']);
     Route::get('products/{product}', [ProductController::class, 'show']);
     Route::get('products/{product}/related', [ProductController::class, 'related']);
+    Route::get('products/{product}/buyers', [ConversationController::class, 'buyers']);
+    Route::get('my/purchases', [TradeController::class, 'purchases']);
+    Route::get('my/sales', [TradeController::class, 'sales']);
 
     Route::get('products/{product}/availability', [RentalController::class, 'availability']);
     Route::get('my/rentals', [RentalController::class, 'mine']);
@@ -126,6 +134,8 @@ Route::middleware(['auth:sanctum', EnsureNotSuspended::class])->group(function (
         Route::post('products/{product}/renew', [ProductController::class, 'renew']);
         Route::post('products/{product}/conversations', [ConversationController::class, 'store']);
         Route::post('conversations/{conversation}/sell', [ConversationController::class, 'sell']);
+        Route::post('products/{product}/purchase-request', [ConversationController::class, 'requestPurchase']);
+        Route::post('conversations/{conversation}/purchase-request/cancel', [ConversationController::class, 'cancelPurchase']);
         Route::post('conversations/{conversation}/messages', [MessageController::class, 'store'])->middleware('throttle:40,1');
         Route::post('messages/{message}/confirm', [MessageController::class, 'confirm']);
         Route::post('products/{product}/review', [ReviewController::class, 'storeForProduct']);

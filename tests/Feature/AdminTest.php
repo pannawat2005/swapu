@@ -101,13 +101,13 @@ class AdminTest extends TestCase
         User::factory()->suspended()->create(['name' => 'ถูกระงับ']);
         $this->asAdmin();
 
-        $this->getJson('/api/admin/users?' . http_build_query(['q' => 'สมชาย']))->assertJsonCount(1, 'data');
+        $this->getJson('/api/admin/users?'.http_build_query(['q' => 'สมชาย']))->assertJsonCount(1, 'data');
         $this->getJson('/api/admin/users?q=s2222')->assertJsonCount(1, 'data');
         $this->getJson('/api/admin/users?status=suspended')->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.name', 'ถูกระงับ');
         $this->getJson('/api/admin/users?status=admin')->assertJsonCount(1, 'data');
         $this->getJson('/api/admin/users?status=hack')->assertUnprocessable();
-        $this->getJson('/api/admin/users?q=' . urlencode('%'))->assertJsonCount(0, 'data');
+        $this->getJson('/api/admin/users?q='.urlencode('%'))->assertJsonCount(0, 'data');
     }
 
     public function test_user_list_shows_counts_and_hides_secrets(): void
@@ -130,13 +130,14 @@ class AdminTest extends TestCase
         $user->createToken('a');
         $this->asAdmin();
 
-        $this->postJson("/api/admin/users/{$user->id}/suspend")
+        $this->postJson("/api/admin/users/{$user->id}/suspend", ['reason' => 'สแปม'])
             ->assertOk()
-            ->assertJsonPath('id', $user->id);
+            ->assertJsonPath('id', $user->id)
+            ->assertJsonPath('suspended_reason', 'สแปม');
         $this->assertTrue($user->fresh()->isSuspended());
         $this->assertSame(0, $user->tokens()->count());
 
-        $this->postJson("/api/admin/users/{$user->id}/unsuspend")->assertOk();
+        $this->postJson("/api/admin/users/{$user->id}/unsuspend")->assertOk()->assertJsonPath('suspended_reason', null);
         $this->assertFalse($user->fresh()->isSuspended());
     }
 
@@ -145,8 +146,8 @@ class AdminTest extends TestCase
         $other = User::factory()->admin()->create();
         $this->asAdmin();
 
-        $this->postJson("/api/admin/users/{$this->admin->id}/suspend")->assertUnprocessable();
-        $this->postJson("/api/admin/users/{$other->id}/suspend")
+        $this->postJson("/api/admin/users/{$this->admin->id}/suspend", ['reason' => 'x'])->assertUnprocessable();
+        $this->postJson("/api/admin/users/{$other->id}/suspend", ['reason' => 'x'])
             ->assertUnprocessable()
             ->assertJsonPath('message', 'ระงับบัญชีแอดมินไม่ได้');
         $this->assertFalse($other->fresh()->isSuspended());
@@ -168,7 +169,7 @@ class AdminTest extends TestCase
             ->assertJsonPath('data.0.title', 'ถูกลบ');
         $this->getJson('/api/admin/products?deleted=with')->assertJsonCount(3, 'data');
         $this->getJson('/api/admin/products?status=closed')->assertJsonCount(1, 'data');
-        $this->getJson('/api/admin/products?' . http_build_query(['q' => 'ปกติ']))->assertJsonCount(1, 'data');
+        $this->getJson('/api/admin/products?'.http_build_query(['q' => 'ปกติ']))->assertJsonCount(1, 'data');
         $this->getJson('/api/admin/products?deleted=zzz')->assertUnprocessable();
     }
 

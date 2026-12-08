@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\CreditService;
 use App\Services\InsufficientCredits;
+use App\Services\Notifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -23,7 +24,7 @@ class UserController extends Controller
         $users = User::query()
             ->withCount(['products', 'rentals'])
             ->when(! empty($filters['q']), function ($q) use ($filters) {
-                $term = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']) . '%';
+                $term = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']).'%';
                 $q->where(fn ($w) => $w
                     ->whereRaw("name LIKE ? ESCAPE '!'", [$term])
                     ->orWhereRaw("email LIKE ? ESCAPE '!'", [$term]));
@@ -38,15 +39,29 @@ class UserController extends Controller
         return response()->json($users->through(fn (User $u) => $this->present($u)));
     }
 
-    public function suspend(Request $request, User $user): JsonResponse
+    public function suspend(Request $request, User $user, Notifier $notifier): JsonResponse
     {
         if ($user->id === $request->user()->id || $user->isAdmin()) {
             return response()->json(['message' => 'ระงับบัญชีแอดมินไม่ได้'], 422);
         }
 
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'max:500'],
+        ], [
+            'reason.required' => 'กรุณาระบุเหตุผลที่ระงับบัญชี (ผู้ใช้จะเห็นข้อความนี้)',
+        ]);
+        $reason = trim($data['reason']);
+        $alreadySuspended = $user->suspended_at !== null;
+
         $user->suspended_at ??= now();
+        $user->suspended_reason = $reason;
         $user->save();
         $user->tokens()->delete(); // เด้งออกจากระบบทุกเครื่องทันที
+
+        // ผู้ใช้ที่ถูกระงับเข้าระบบไม่ได้ จะเห็นแจ้งเตือนนี้เมื่อถูกยกเลิกระงับ
+        if (! $alreadySuspended) {
+            $notifier->send($user, 'account_suspended', 'บัญชีของคุณถูกระงับโดยผู้ดูแลระบบ', "เหตุผล: {$reason}");
+        }
 
         return response()->json($this->present($user));
     }
@@ -85,6 +100,7 @@ class UserController extends Controller
     public function unsuspend(User $user): JsonResponse
     {
         $user->suspended_at = null;
+        $user->suspended_reason = null;
         $user->save();
 
         return response()->json($this->present($user));
@@ -99,6 +115,7 @@ class UserController extends Controller
             'role' => $user->role->value,
             'credits' => $user->credits,
             'suspended_at' => $user->suspended_at,
+            'suspended_reason' => $user->suspended_reason,
             'created_at' => $user->created_at,
             'products_count' => $user->products_count ?? $user->products()->count(),
             'rentals_count' => $user->rentals_count ?? $user->rentals()->count(),

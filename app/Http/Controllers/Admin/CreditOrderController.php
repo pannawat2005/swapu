@@ -14,9 +14,7 @@ use Illuminate\Validation\Rule;
 
 class CreditOrderController extends Controller
 {
-    public function __construct(private CreditService $credits, private Notifier $notifier)
-    {
-    }
+    public function __construct(private CreditService $credits, private Notifier $notifier) {}
 
     public function index(Request $request): JsonResponse
     {

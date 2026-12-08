@@ -18,4 +18,7 @@ return [
         fn ($e) => strtolower(trim($e)),
         explode(',', env('TEST_EMAILS', ''))
     ))),
+
+    // หน้าเว็บ (React) ใช้ทำลิงก์ในอีเมล ค่าเดียวกับที่ config/cors.php ใช้
+    'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
 ];

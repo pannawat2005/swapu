@@ -14,13 +14,16 @@ class CreditService
 {
     /**
      * เครดิตที่ต้องใช้ลงประกาศ ขึ้นกับ "มูลค่า" ของสินค้า: ชิ้นใหญ่/แพงใช้มากกว่า
-     * สินค้าขาย = ราคาขาย / สินค้าเช่า = เงินมัดจำ (ถ้าไม่มีมัดจำ ใช้ค่าเช่า 10 วัน)
+     * สินค้าขาย = ราคาขาย / สินค้าเช่า = มูลค่าสินค้า (ของเก่าที่ยังไม่มีมูลค่า: เงินมัดจำ ถ้าไม่มีมัดจำใช้ค่าเช่า 10 วัน)
      */
-    public function costFor(ProductType $type, ?int $price, ?int $rentPerDay, ?int $deposit): int
+    public function costFor(ProductType $type, ?int $price, ?int $rentPerDay, ?int $deposit, ?int $itemValue = null): int
     {
-        $value = $type === ProductType::Sale
-            ? (int) $price
-            : ((int) $deposit > 0 ? (int) $deposit : (int) $rentPerDay * 10);
+        $value = match (true) {
+            $type === ProductType::Sale => (int) $price,
+            (int) $itemValue > 0 => (int) $itemValue,
+            (int) $deposit > 0 => (int) $deposit,
+            default => (int) $rentPerDay * 10,
+        };
 
         // ตารางอัตราเรียงจากมูลค่าสูงไปต่ำ เอาแถวแรกที่มูลค่าถึงเกณฑ์
         $tier = $this->tiers()->first(fn (CreditTier $t) => $t->min_value <= $value);
@@ -43,7 +46,7 @@ class CreditService
 
     public function costForProduct(Product $product): int
     {
-        return $this->costFor($product->type, $product->price, $product->rent_price_per_day, $product->deposit);
+        return $this->costFor($product->type, $product->price, $product->rent_price_per_day, $product->deposit, $product->item_value);
     }
 
     /** เพิ่มเครดิต (ซื้อแพ็กเกจ แอดมินแจก เครดิตต้อนรับ) ลงประวัติพร้อมยอดคงเหลือ */

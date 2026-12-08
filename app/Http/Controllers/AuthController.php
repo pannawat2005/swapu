@@ -3,30 +3,40 @@
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
+use App\Mail\OtpCodeMail;
 use App\Models\OtpCode;
 use App\Models\User;
+use App\Support\GoogleIdToken;
 use App\Support\PasswordPolicy;
 use App\Support\StudentEmail;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
-use Google\Client as GoogleClient;
 
 class AuthController extends Controller
 {
     private const OTP_TTL_MINUTES = 10;
+
     private const MAX_ATTEMPTS = 5;
+
     private const RESEND_COOLDOWN_SECONDS = 60;
+
     private const MAX_PER_HOUR = 5;
+
+    // โดเมน Google Workspace ของนักศึกษา (ตรงกับ hd ที่ LoginPage.jsx ส่งไป)
+    private const GOOGLE_DOMAIN = 'email.kmutnb.ac.th';
+
     private const TOKEN_DAYS = 30;
+
     private const ADMIN_TOKEN_HOURS = 8;
+
     // แฮชหลอก (ของข้อความสุ่ม) ไว้ตรวจเวลาเมื่อชื่อผู้ใช้ไม่มีอยู่จริง
     private const DUMMY_HASH = '$2y$12$qcKDXgCfELvKDhtw9na/YeCsuydtXCTR0Ms4b/w/9bATwkmBTpBZC';
+
     public const SUSPENDED_MESSAGE = 'บัญชีของคุณถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ';
 
     public function requestOtp(Request $request): JsonResponse
@@ -62,16 +72,14 @@ class AuthController extends Controller
 
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
-        OtpCode::create([
+        $otp = OtpCode::create([
             'email' => $email,
             'code_hash' => $this->hashCode($code),
             'expires_at' => now()->addMinutes(self::OTP_TTL_MINUTES),
         ]);
 
-        Mail::raw(
-            "SwapU OTP: {$code}\n\nรหัสนี้ใช้ได้ " . self::OTP_TTL_MINUTES . " นาที อย่าบอกรหัสนี้กับใคร",
-            fn ($m) => $m->to($typed)->subject('รหัสยืนยัน SwapU')
-        );
+        // ส่งไปที่อีเมลที่ผู้ใช้พิมพ์ (อาจเป็น @kmutnb.ac.th) แม้บัญชีจะเก็บเป็น @email.kmutnb.ac.th
+        Mail::to($typed)->send(new OtpCodeMail($code, self::OTP_TTL_MINUTES, $otp->expires_at, $typed, $request->userAgent()));
 
         return response()->json([
             'message' => 'ส่งรหัสไปที่อีเมลแล้ว',
@@ -111,6 +119,7 @@ class AuthController extends Controller
 
             if (! hash_equals($otp->code_hash, $this->hashCode($code))) {
                 $otp->increment('attempts');
+
                 return response()->json(['message' => 'รหัสไม่ถูกต้องหรือหมดอายุ'], 422);
             }
 
@@ -121,8 +130,8 @@ class AuthController extends Controller
                 return response()->json(['message' => self::SUSPENDED_MESSAGE, 'code' => 'suspended'], 403);
             }
             if (! $user) {
-                $user = new User();
-                $user->name = Str::before($email, '@');
+                $user = new User;
+                $user->name = StudentEmail::defaultName($email); // เช่น 'นักศึกษา ปี 68 · K7Q2' (ไม่ให้คนอื่นเห็นรหัสนักศึกษา)
                 $user->email = $email;
                 $user->password = Str::random(32); // ล็อกอินด้วย OTP ไม่ใช้รหัสผ่าน (cast 'hashed' จะ hash ให้เอง)
             }
@@ -145,35 +154,33 @@ class AuthController extends Controller
     {
         $request->validate(['credential' => ['required', 'string']]);
 
-        try {
-            $client = new GoogleClient(['client_id' => config('services.google.client_id')]);
-            $payload = $client->verifyIdToken($request->input('credential'));
-        } catch (\Throwable $e) {
-            Log::warning('Google token verify failed: ' . $e->getMessage());
-            $payload = false;
-        }
+        $payload = app(GoogleIdToken::class)->verify($request->input('credential'));
 
-        if (! $payload || empty($payload['email'])) {
+        if (! $payload || empty($payload['email']) || ! is_string($payload['email'])) {
             return response()->json(['message' => 'ยืนยันตัวตนกับ Google ไม่สำเร็จ'], 401);
         }
 
-        if (empty($payload['email_verified'])) {
-            return response()->json(['message' => 'อีเมล Google นี้ยังไม่ได้รับการยืนยัน'], 422);
-        }
+        // ตรวจที่หลังบ้านเสมอ: hd ที่ฝั่ง client ส่งไปเป็นแค่คำใบ้ให้หน้าเลือกบัญชี ผู้ใช้แก้ทิ้งได้
+        // ต้องยืนยันอีเมลแล้ว และต้องเป็นบัญชี @email.kmutnb.ac.th (Workspace นักศึกษา) เท่านั้น
+        // ยกเว้นอีเมลทดสอบใน TEST_EMAILS ตอน APP_ENV=local
+        $raw = $this->normalizeEmail($payload['email']);
+        $verified = ($payload['email_verified'] ?? false) === true || ($payload['email_verified'] ?? null) === 'true';
+        $allowed = (str_ends_with($raw, '@'.self::GOOGLE_DOMAIN) && $this->isStudentEmail($raw))
+            || $this->isTestEmail($raw);
 
-        $email = $this->canonicalEmail($this->normalizeEmail($payload['email']));
-
-        if (! $this->isStudentEmail($email)) {
+        if (! $verified || ! $allowed) {
             return response()->json(['message' => 'ใช้ได้เฉพาะอีเมลนักศึกษา มจพ. เท่านั้น'], 422);
         }
+
+        $email = $this->canonicalEmail($raw);
 
         $user = User::where('email', $email)->first();
         if ($user?->isSuspended()) {
             return response()->json(['message' => self::SUSPENDED_MESSAGE, 'code' => 'suspended'], 403);
         }
         if (! $user) {
-            $user = new User();
-            $user->name = $payload['name'] ?? Str::before($email, '@');
+            $user = new User;
+            $user->name = $payload['name'] ?? StudentEmail::defaultName($email); // ชื่อจาก Google หรือ 'นักศึกษา ปี 68 · K7Q2'
             $user->email = $email;
             $user->password = Str::random(32);
         }
@@ -203,7 +210,7 @@ class AuthController extends Controller
         ]);
 
         $username = Str::lower(trim($data['username']));
-        $limiterKey = 'admin-login:' . $username . '|' . $request->ip();
+        $limiterKey = 'admin-login:'.$username.'|'.$request->ip();
 
         // ลองผิดเกิน 5 ครั้ง รอ 5 นาที (นับแยกตามชื่อผู้ใช้ + IP กันเดารหัส)
         if (RateLimiter::tooManyAttempts($limiterKey, 5)) {
@@ -226,7 +233,7 @@ class AuthController extends Controller
         // รหัสสั้นๆ อย่าง "admin" ใช้ได้เฉพาะเครื่องพัฒนา เปิดให้คนอื่นเข้าได้เมื่อไหร่ต้องเปลี่ยนก่อน
         if (! app()->environment('local') && PasswordPolicy::isWeak($data['password'])) {
             return response()->json([
-                'message' => PasswordPolicy::weakMessage() . ' เปลี่ยนด้วยคำสั่ง php artisan swapu:create-admin ' . $username,
+                'message' => PasswordPolicy::weakMessage().' เปลี่ยนด้วยคำสั่ง php artisan swapu:create-admin '.$username,
             ], 403);
         }
 
@@ -266,7 +273,12 @@ class AuthController extends Controller
             return true;
         }
 
-        // อีเมลทดสอบที่ตั้งใน TEST_EMAILS ใช้ได้เฉพาะเครื่องพัฒนา (APP_ENV=local)
+        return $this->isTestEmail($email);
+    }
+
+    // อีเมลทดสอบที่ตั้งใน TEST_EMAILS ใช้ได้เฉพาะเครื่องพัฒนา (APP_ENV=local)
+    private function isTestEmail(string $email): bool
+    {
         return app()->environment('local')
             && in_array($email, config('swapu.test_emails', []), true);
     }

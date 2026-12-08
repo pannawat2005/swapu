@@ -86,7 +86,7 @@ class ReportController extends Controller
             $target = [
                 'type' => 'conversation',
                 'id' => $r->target_id,
-                'label' => $conversation ? 'แชทเรื่อง "' . $conversation->product->title . '"' : '(ไม่พบห้องแชท)',
+                'label' => $conversation ? 'แชทเรื่อง "'.$conversation->product->title.'"' : '(ไม่พบห้องแชท)',
                 'missing' => $conversation === null,
                 // ผู้ร่วมสนทนาทั้งสองฝ่าย (ให้แอดมินเลือกดำเนินการกับฝ่ายที่ทำผิด)
                 'participants' => $conversation ? collect([

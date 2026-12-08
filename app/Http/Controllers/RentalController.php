@@ -7,9 +7,12 @@ use App\Enums\ProductType;
 use App\Enums\RentalStatus;
 use App\Http\Requests\RentalDatesRequest;
 use App\Http\Resources\RentalResource;
+use App\Models\Conversation;
+use App\Models\Message;
 use App\Models\Product;
 use App\Models\Rental;
 use App\Models\User;
+use App\Models\UserBlock;
 use App\Services\Notifier;
 use App\Services\RentalService;
 use Illuminate\Http\JsonResponse;
@@ -92,8 +95,15 @@ class RentalController extends Controller
             'status' => RentalStatus::Pending,
         ]);
 
+        // เปิดห้องแชทกับเจ้าของ (หรือใช้ห้องเดิม) แล้วโพสต์รายละเอียดคำขอลงแชท ผู้เช่าจะถูกพาเข้าห้องนี้ทันที
+        $baht = fn (int $n) => '฿' . number_format($n);
+        $conversation = $this->postToChat($rental, $product, $user,
+            "ขอเช่า " . RentalService::thaiRange($rental) . " ({$rental->days} วัน) ค่าเช่า {$baht($rental->rent_total)}"
+            . ($rental->deposit > 0 ? " + มัดจำ {$baht($rental->deposit)}" : '') . " รวม {$baht($rental->total_amount)} · รอเจ้าของตอบรับ");
+
         $this->notifier->send($product->user_id, 'rental_request', 'มีคำขอเช่าใหม่',
-            "{$user->name} ขอเช่า “{$product->title}” {$start} ถึง {$end}", '/rentals?tab=requests');
+            "{$user->name} ขอเช่า “{$product->title}” " . RentalService::thaiRange($rental),
+            $conversation ? "/chats/{$conversation->id}" : '/rentals?tab=requests');
 
         return (new RentalResource($rental->load(self::RELATIONS)))->response()->setStatusCode(201);
     }
@@ -156,12 +166,18 @@ class RentalController extends Controller
                     }
                     $rental->update(['status' => RentalStatus::Approved]);
                     // คำขออื่นที่ยังรออยู่และทับวันกัน ถูกปฏิเสธอัตโนมัติ
-                    Rental::where('product_id', $product->id)
+                    $overlapping = Rental::where('product_id', $product->id)
                         ->where('id', '!=', $rental->id)
                         ->where('status', RentalStatus::Pending->value)
                         ->where('start_date', '<=', $end)
                         ->where('end_date', '>=', $start)
-                        ->update(['status' => RentalStatus::Rejected->value]);
+                        ->get();
+                    Rental::whereKey($overlapping->modelKeys())->update(['status' => RentalStatus::Rejected->value]);
+                    // แจ้งในห้องแชทของคำขอที่ถูกปฏิเสธอัตโนมัติ ผู้ขอจะได้รู้ทันที
+                    foreach ($overlapping as $other) {
+                        $this->postToChat($other, $product, $user,
+                            'คำขอเช่า ' . RentalService::thaiRange($other) . ' ถูกปฏิเสธอัตโนมัติ เพราะเจ้าของรับคำขอของผู้เช่าคนอื่นในช่วงวันนี้แล้ว', false);
+                    }
                     break;
                 case 'reject':
                     $rental->update(['status' => RentalStatus::Rejected]);
@@ -177,28 +193,66 @@ class RentalController extends Controller
                     break;
             }
 
-            $this->notifyRentalAction($rental, $product, $user, $action);
+            // บอกในห้องแชทว่าเกิดอะไรขึ้น (ทั้งสองฝ่ายเห็นตรงกัน การ์ดในแชทจะโหลดสถานะใหม่เอง)
+            $range = RentalService::thaiRange($rental);
+            $conversation = $this->postToChat($rental, $product, $user, match ($action) {
+                'approve' => "เจ้าของรับคำขอเช่า {$range} แล้ว นัดวันเวลาและสถานที่รับของกันในแชทนี้ได้เลย",
+                'reject' => "เจ้าของปฏิเสธคำขอเช่า {$range}",
+                'cancel' => "{$user->name} ยกเลิกรายการเช่า {$range}",
+                'pickup' => 'เจ้าของส่งมอบของแล้ว กำหนดคืน ' . RentalService::thaiDate($rental->end_date->toDateString()),
+                'return' => 'เจ้าของได้รับของคืนแล้ว รายการเช่าเสร็จสิ้น ให้คะแนนกันได้ที่การ์ดด้านบนของแชท',
+            }, false);
+
+            $this->notifyRentalAction($rental, $product, $user, $action, $conversation);
 
             return new RentalResource($rental->fresh(self::RELATIONS));
         });
     }
 
     // แจ้งอีกฝ่ายเมื่อมีการเปลี่ยนสถานะ (คนกดไม่ต้องได้รับแจ้ง)
-    private function notifyRentalAction(Rental $rental, Product $product, User $actor, string $action): void
+    private function notifyRentalAction(Rental $rental, Product $product, User $actor, string $action, ?Conversation $conversation = null): void
     {
         $actorIsOwner = $actor->id === $product->user_id;
         $to = $actorIsOwner ? $rental->renter_id : $product->user_id;
         $title = $product->title;
 
         [$head, $body] = match ($action) {
-            'approve' => ['เจ้าของรับคำขอเช่าแล้ว', "คำขอเช่า “{$title}” ได้รับการอนุมัติ ดูช่องทางติดต่อได้ที่หน้าการเช่า"],
+            'approve' => ['เจ้าของรับคำขอเช่าแล้ว', "คำขอเช่า “{$title}” ได้รับการอนุมัติ นัดรับของกับเจ้าของในแชทได้เลย"],
             'reject' => ['คำขอเช่าถูกปฏิเสธ', "เจ้าของไม่สะดวกให้เช่า “{$title}” ในช่วงที่ขอ"],
             'cancel' => ['มีการยกเลิกรายการเช่า', "รายการเช่า “{$title}” ถูกยกเลิกโดย {$actor->name}"],
             'pickup' => ['บันทึกการส่งมอบแล้ว', "เจ้าของบันทึกว่าส่งมอบ “{$title}” แล้ว อย่าลืมคืนตามกำหนด"],
-            'return' => ['บันทึกการคืนของแล้ว', "รายการเช่า “{$title}” เสร็จสิ้น ให้คะแนนอีกฝ่ายได้ที่หน้าการเช่า"],
+            'return' => ['บันทึกการคืนของแล้ว', "รายการเช่า “{$title}” เสร็จสิ้น ให้คะแนนอีกฝ่ายได้ในแชท"],
         };
 
-        $this->notifier->send($to, 'rental_' . $action, $head, $body, $actorIsOwner ? '/rentals' : '/rentals?tab=requests');
+        // กดแจ้งเตือนแล้วเข้าห้องแชทของรายการนี้ (ไม่มีห้อง เช่น บล็อกกันอยู่ ใช้หน้าการเช่าแทน)
+        $url = $conversation ? "/chats/{$conversation->id}" : ($actorIsOwner ? '/rentals' : '/rentals?tab=requests');
+        $this->notifier->send($to, 'rental_' . $action, $head, $body, $url);
+    }
+
+    /**
+     * ห้องแชทของรายการเช่านี้ (สินค้าชิ้นนี้ + ผู้เช่าคนนี้) แล้วโพสต์ข้อความระบบ
+     * ยังไม่มีห้องจะสร้างให้ ยกเว้นสองฝ่ายบล็อกกันอยู่ หรือ $create = false ($create ใช้ตอนสร้างคำขอเท่านั้น)
+     */
+    private function postToChat(Rental $rental, Product $product, User $actor, string $body, bool $create = true): ?Conversation
+    {
+        $conversation = Conversation::where('product_id', $product->id)->where('buyer_id', $rental->renter_id)->first();
+
+        if (! $conversation) {
+            if (! $create || UserBlock::between($rental->renter_id, $product->user_id)->exists()) {
+                return null;
+            }
+            $conversation = Conversation::firstOrCreate(['product_id' => $product->id, 'buyer_id' => $rental->renter_id]);
+        }
+
+        Message::create([
+            'conversation_id' => $conversation->id,
+            'sender_id' => $actor->id,
+            'type' => Message::SYSTEM,
+            'body' => $body,
+        ]);
+        $conversation->update(['last_message_at' => now()]);
+
+        return $conversation;
     }
 
     private function ensureRentable(Product $product): void

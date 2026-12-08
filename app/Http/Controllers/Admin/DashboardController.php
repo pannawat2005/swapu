@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ProductStatus;
 use App\Enums\RentalStatus;
+use App\Http\Controllers\Admin\ProductController as AdminProducts;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\CreditOrder;
@@ -37,7 +39,9 @@ class DashboardController extends Controller
                 'new_7d' => Product::where('created_at', '>=', $weekAgo)->count(),
                 'deleted' => Product::onlyTrashed()->count(),
                 'by_type' => $countBy(Product::query(), 'type'),
-                'by_status' => $countBy(Product::query(), 'status'),
+                // สถานะประกาศที่ยังไม่ถูกลบ (ถูกลบแยกไว้ใน deleted ไม่นับรวมในสัดส่วน)
+                // available = ว่างและยังไม่หมดอายุ (เงื่อนไขเดียวกับ KPI "ประกาศที่เปิดอยู่" และตลาด)
+                'by_status' => $this->productStatusCounts(),
             ],
             'rentals' => [
                 'total' => Rental::count(),
@@ -61,6 +65,20 @@ class DashboardController extends Controller
             'categories' => Category::count(),
             'overview' => $this->overview($weekAgo),
         ]);
+    }
+
+    /** @return array{available:int, expired:int, pending:int, closed:int} */
+    private function productStatusCounts(): array
+    {
+        $counts = Product::query()->selectRaw('status as k, count(*) as n')->groupBy('status')->pluck('n', 'k');
+        $expired = AdminProducts::scopeExpired(Product::query())->count();
+
+        return [
+            'available' => (int) ($counts[ProductStatus::Available->value] ?? 0) - $expired,
+            'expired' => $expired,
+            'pending' => (int) ($counts[ProductStatus::Pending->value] ?? 0),
+            'closed' => (int) ($counts[ProductStatus::Closed->value] ?? 0),
+        ];
     }
 
     /**
@@ -92,7 +110,7 @@ class DashboardController extends Controller
             'kpi' => [
                 'users' => ['value' => User::count(), 'new_7d' => User::where('created_at', '>=', $weekAgo)->count()],
                 'products' => [
-                    'value' => Product::live()->where('status', 'available')->count(),
+                    'value' => Product::live()->where('status', ProductStatus::Available->value)->count(),
                     'new_7d' => Product::where('created_at', '>=', $weekAgo)->count(),
                 ],
                 'rentals' => [
@@ -110,6 +128,7 @@ class DashboardController extends Controller
                 'title' => $p->title,
                 'type' => $p->type->value,
                 'status' => $p->status->value,
+                'is_expired' => $p->status === ProductStatus::Available && $p->isExpired(),
                 'price' => $p->price,
                 'rent_price_per_day' => $p->rent_price_per_day,
                 'owner' => $p->owner?->name,

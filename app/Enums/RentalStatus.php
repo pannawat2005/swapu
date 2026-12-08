@@ -1,7 +1,14 @@
 <?php
 
-namespace App\Enums;
+// ============================================================================
+// ไฟล์: swapu-api/app/Enums/RentalStatus.php
+// หน้าที่: สถานะของรายการเช่า (เก็บใน rentals.status)
+//         ลำดับปกติ: pending -> approved -> picked_up -> returned (ยกเลิก/ปฏิเสธได้ก่อนรับของ)
+// ============================================================================
 
+namespace App\Enums; // ที่อยู่ของคลาส
+
+// สถานะการเช่า
 enum RentalStatus: string
 {
     case Pending = 'pending';       // รอเจ้าของตอบรับ
@@ -14,12 +21,12 @@ enum RentalStatus: string
     /** สถานะที่ "กันวัน" ในปฏิทิน */
     public static function occupying(): array
     {
-        return [self::Approved, self::PickedUp];
+        return [self::Approved, self::PickedUp]; // รับแล้ว + กำลังเช่า
     }
 
     /** สถานะที่ยังไม่จบ */
     public static function active(): array
     {
-        return [self::Pending, self::Approved, self::PickedUp];
+        return [self::Pending, self::Approved, self::PickedUp]; // รอ + รับแล้ว + กำลังเช่า
     }
 }

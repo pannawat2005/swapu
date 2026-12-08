@@ -16,6 +16,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -26,9 +27,7 @@ class ProductController extends Controller
 
     private const RELATIONS = ['category:id,name,slug', 'owner:id,name', 'images'];
 
-    public function __construct(private CreditService $credits)
-    {
-    }
+    public function __construct(private CreditService $credits) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -63,13 +62,17 @@ class ProductController extends Controller
     // ประกาศของฉัน (ทุกสถานะ)
     public function mine(Request $request): AnonymousResourceCollection
     {
-        return $this->listing($request, $request->user()->products()->getQuery(), defaultStatus: false);
+        // หน้า "ประกาศของฉัน" แสดงจำนวนห้องแชทของแต่ละประกาศด้วย
+        $query = $request->user()->products()->getQuery()->withCount('conversations as chat_count');
+
+        return $this->listing($request, $query, defaultStatus: false);
     }
 
     public function show(Request $request, Product $product): ProductDetailResource
     {
         // ต้องโหลด contact ของเจ้าของ (ProductDetailResource ตัดสินเองว่าให้ใครเห็น)
         $product->load(['category:id,name,slug', 'owner:id,name,contact', 'images']);
+        $this->countView($product, $request->user());
 
         return new ProductDetailResource($this->withWishlisted($product, $request->user()));
     }
@@ -84,6 +87,7 @@ class ProductController extends Controller
             $data['price'] ?? null,
             $data['rent_price_per_day'] ?? null,
             $data['deposit'] ?? 0,
+            $data['item_value'] ?? null,
         );
 
         try {
@@ -97,7 +101,7 @@ class ProductController extends Controller
 
                 $this->credits->spend($user, $cost, 'listing', [
                     'product_id' => $product->id,
-                    'note' => 'ลงประกาศ: ' . $product->title,
+                    'note' => 'ลงประกาศ: '.$product->title,
                 ]);
 
                 return $product;
@@ -130,7 +134,7 @@ class ProductController extends Controller
                     if ($newCost > $product->credits_paid) {
                         $this->credits->spend($request->user(), $newCost - $product->credits_paid, 'upgrade', [
                             'product_id' => $product->id,
-                            'note' => 'ปรับราคา/ประเภท: ' . $product->title,
+                            'note' => 'ปรับราคา/ประเภท: '.$product->title,
                         ]);
                         $product->forceFill(['credits_paid' => $newCost])->save();
                     }
@@ -140,9 +144,13 @@ class ProductController extends Controller
             return $this->insufficient($e, 'แก้ราคานี้ต้องเพิ่มเครดิต');
         }
 
-        // เปลี่ยนสถานะกลับเป็นไม่ปิด = ยกเลิกการขาย ผู้ซื้อที่บันทึกไว้ต้องถูกล้าง
-        if ($request->has('status') && $product->status !== ProductStatus::Closed && $product->buyer_id !== null) {
-            $product->forceFill(['buyer_id' => null])->save();
+        // เปลี่ยนสถานะกลับเป็นไม่ปิด = ยกเลิกการขาย ผู้ซื้อและวันที่ขายที่บันทึกไว้ต้องถูกล้าง
+        if ($request->has('status') && $product->status !== ProductStatus::Closed && ($product->buyer_id !== null || $product->sold_at !== null)) {
+            $product->forceFill(['buyer_id' => null, 'sold_at' => null])->save();
+        }
+        // ปิดการขายเองจากหน้าประกาศ (ไม่ได้ระบุผู้ซื้อ): บันทึกวันที่ขายไว้ให้ประวัติการขาย
+        if ($product->type === ProductType::Sale && $product->status === ProductStatus::Closed && $product->sold_at === null) {
+            $product->forceFill(['sold_at' => now()])->save();
         }
 
         $product->load(self::RELATIONS);
@@ -165,7 +173,7 @@ class ProductController extends Controller
             DB::transaction(function () use ($request, $product, $cost) {
                 $this->credits->spend($request->user(), $cost, 'renewal', [
                     'product_id' => $product->id,
-                    'note' => 'ต่ออายุ: ' . $product->title,
+                    'note' => 'ต่ออายุ: '.$product->title,
                 ]);
 
                 $from = $product->expires_at && $product->expires_at->isFuture() ? $product->expires_at : now();
@@ -212,7 +220,7 @@ class ProductController extends Controller
             ->withExists(['wishlistedBy as wishlisted' => fn ($q) => $q->whereKey($userId)])
             ->when(! empty($filters['q']), function ($q) use ($filters) {
                 // escape ด้วย ! (ใช้ได้ทั้ง MySQL และ SQLite) เพื่อให้ % และ _ ที่ผู้ใช้พิมพ์เป็นตัวอักษรธรรมดา
-                $term = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']) . '%';
+                $term = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']).'%';
                 $q->where(fn ($w) => $w
                     ->whereRaw("title LIKE ? ESCAPE '!'", [$term])
                     ->orWhereRaw("description LIKE ? ESCAPE '!'", [$term]));
@@ -226,7 +234,7 @@ class ProductController extends Controller
             ))
             ->when(
                 ($filters['sort'] ?? 'newest') !== 'newest',
-                fn ($q) => $q->orderByRaw('COALESCE(price, rent_price_per_day) ' . ($filters['sort'] === 'price_asc' ? 'asc' : 'desc')),
+                fn ($q) => $q->orderByRaw('COALESCE(price, rent_price_per_day) '.($filters['sort'] === 'price_asc' ? 'asc' : 'desc')),
             )
             ->latest('id')
             ->paginate($filters['per_page'] ?? 12)
@@ -235,10 +243,23 @@ class ProductController extends Controller
         return ProductResource::collection($products);
     }
 
+    // นับผู้เข้าชม: คนละครั้งต่อวัน (เวลาไทย) ไม่นับเจ้าของและแอดมิน
+    // เพิ่มตรงในตารางเพื่อไม่ให้ updated_at ของประกาศเปลี่ยน
+    private function countView(Product $product, User $viewer): void
+    {
+        if ($viewer->id === $product->user_id || $viewer->isAdmin()) {
+            return;
+        }
+        $day = Carbon::now(RentalService::TIMEZONE)->format('Ymd');
+        if (Cache::add("product-view:{$product->id}:{$viewer->id}:{$day}", true, now()->addDay())) {
+            DB::table('products')->where('id', $product->id)->increment('view_count');
+        }
+    }
+
     private function insufficient(InsufficientCredits $e, ?string $prefix = null): JsonResponse
     {
         return response()->json([
-            'message' => ($prefix ? $prefix . ': ' : '') . $e->getMessage(),
+            'message' => ($prefix ? $prefix.': ' : '').$e->getMessage(),
             'code' => 'insufficient_credits',
             'required' => $e->required,
             'balance' => $e->balance,
@@ -256,6 +277,7 @@ class ProductController extends Controller
         if ($type === ProductType::Sale) {
             $data['rent_price_per_day'] = null;
             $data['deposit'] = 0;
+            $data['item_value'] = null; // มูลค่าสินค้าใช้เฉพาะของให้เช่า
         } else {
             $data['price'] = null;
             $data['deposit'] = $data['deposit'] ?? 0;

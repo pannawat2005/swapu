@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Mail\OtpCodeMail;
 use App\Models\OtpCode;
+use App\Support\GoogleIdToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -47,6 +49,47 @@ class AuthTest extends TestCase
         $this->assertDatabaseHas('otp_codes', ['email' => self::CANONICAL]);
     }
 
+    public function test_request_otp_sends_html_mail_with_the_code_to_the_typed_address(): void
+    {
+        Mail::fake();
+
+        $chromeMac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+        $this->withHeader('User-Agent', $chromeMac)
+            ->postJson('/api/auth/request-otp', ['email' => 's6806021411163@kmutnb.ac.th'])->assertOk();
+
+        Mail::assertSent(OtpCodeMail::class, function (OtpCodeMail $mail) {
+            $this->assertMatchesRegularExpression('/^\d{6}$/', $mail->code);
+            $this->assertSame("{$mail->code} คือรหัสเข้าสู่ระบบ SwapU", $mail->envelope()->subject);
+            // รหัสที่ส่งต้องตรงกับที่บันทึกไว้ (ใช้ล็อกอินได้จริง)
+            $this->assertSame(hash_hmac('sha256', $mail->code, config('app.key')), OtpCode::sole()->code_hash);
+
+            $html = $mail->render();
+            // รหัสเป็นตัวเลขติดกันใน element เดียว
+            $this->assertStringContainsString('>'.$mail->code.'</span>', $html);
+            $this->assertStringContainsString('font-variant-numeric:tabular-nums', $html);
+            // ข้อความไทยมี &#8203; ระหว่างคำ และ word-break: keep-all
+            $this->assertStringContainsString('ไม่&#8203;ได้&#8203;ขอ&#8203;รหัส&#8203;นี้?', $html);
+            $this->assertStringContainsString('word-break:keep-all', $html);
+            // อีเมลถูกแทรก &#8203; หน้า @ ไม่ให้กลายเป็นลิงก์
+            $this->assertStringContainsString('s6806021411163&#8203;@kmutnb&#8203;.ac&#8203;.th', $html);
+            $this->assertStringNotContainsString('s6806021411163@kmutnb.ac.th', $html);
+            // เวลา/วันที่ติดกันด้วย &nbsp;
+            $this->assertMatchesRegularExpression('/เวลา&nbsp;\d{2}:\d{2}&nbsp;น\./', $html);
+            $this->assertMatchesRegularExpression('/\d{1,2}&nbsp;[ก-๙.]+&nbsp;25\d\d/', $html);
+
+            $plain = str_replace('&#8203;', '', $html);
+            $this->assertStringContainsString('ไม่ได้ขอรหัสนี้? ไม่ต้องทำอะไร และอย่าส่งรหัสให้ใคร แม้แต่ทีมงาน SwapU', $plain);
+            $this->assertStringContainsString('Chrome บน macOS', $plain);
+
+            // ฉบับข้อความล้วนไม่มี &#8203; และมีอีเมลเต็ม
+            $mail->assertSeeInText($mail->code);
+            $mail->assertSeeInText('s6806021411163@kmutnb.ac.th');
+            $mail->assertDontSeeInText('&#8203;');
+
+            return $mail->hasTo('s6806021411163@kmutnb.ac.th');
+        });
+    }
+
     public function test_email_domain_variant_is_accepted(): void
     {
         $this->postJson('/api/auth/request-otp', ['email' => 's6806021411163@email.kmutnb.ac.th'])->assertOk();
@@ -78,10 +121,13 @@ class AuthTest extends TestCase
 
         $res = $this->postJson('/api/auth/verify-otp', ['email' => self::STUDENT, 'code' => '123456']);
 
-        $res->assertOk()->assertJsonPath('user.email', self::CANONICAL);
+        $res->assertOk()->assertJsonPath('user.email', self::CANONICAL)
+;
+        // ชื่อเริ่มต้นไม่ใช้รหัสนักศึกษา: ปีที่เข้า + รหัสสุ่ม
+        $this->assertMatchesRegularExpression('/^นักศึกษา ปี 68 · [A-Z2-9]{4}$/u', $res->json('user.name'));
         $this->assertDatabaseHas('users', ['email' => self::CANONICAL]);
 
-        $this->withHeader('Authorization', 'Bearer ' . $res->json('token'))
+        $this->withHeader('Authorization', 'Bearer '.$res->json('token'))
             ->getJson('/api/me')
             ->assertOk()
             ->assertJsonPath('email', self::CANONICAL);
@@ -139,6 +185,65 @@ class AuthTest extends TestCase
         $this->postJson('/api/auth/google', ['credential' => 'not-a-token'])->assertStatus(401);
     }
 
+    // ---------- Google: หลังบ้านต้องจำกัดโดเมนเอง ไม่พึ่ง hd ฝั่ง client ----------
+
+    private function fakeGooglePayload(array $payload): void
+    {
+        $this->app->instance(GoogleIdToken::class, new class($payload) extends GoogleIdToken
+        {
+            public function __construct(private array $payload) {}
+
+            public function verify(string $credential): ?array
+            {
+                return $this->payload;
+            }
+        });
+    }
+
+    public function test_google_login_accepts_verified_student_workspace_email(): void
+    {
+        $this->fakeGooglePayload(['email' => self::CANONICAL, 'email_verified' => true, 'name' => 'Student']);
+
+        $this->postJson('/api/auth/google', ['credential' => 'x'])
+            ->assertOk()
+            ->assertJsonPath('user.email', self::CANONICAL);
+    }
+
+    public static function rejectedGooglePayloads(): array
+    {
+        return [
+            'gmail' => [['email' => 'a@gmail.com', 'email_verified' => true]],
+            'kmutnb.ac.th (not student workspace)' => [['email' => self::STUDENT, 'email_verified' => true]],
+            'staff on student domain' => [['email' => 'somchai@email.kmutnb.ac.th', 'email_verified' => true]],
+            'lookalike domain' => [['email' => 's6806021411163@email.kmutnb.ac.th.evil.com', 'email_verified' => true]],
+            'not verified' => [['email' => self::CANONICAL, 'email_verified' => false]],
+            'verified missing' => [['email' => self::CANONICAL]],
+        ];
+    }
+
+    #[DataProvider('rejectedGooglePayloads')]
+    public function test_google_login_rejects_non_student_or_unverified(array $payload): void
+    {
+        $this->fakeGooglePayload($payload);
+
+        $this->postJson('/api/auth/google', ['credential' => 'x'])
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'ใช้ได้เฉพาะอีเมลนักศึกษา มจพ. เท่านั้น');
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_google_login_allows_test_email_only_in_local_env(): void
+    {
+        config(['swapu.test_emails' => ['me@gmail.com']]);
+        $this->fakeGooglePayload(['email' => 'me@gmail.com', 'email_verified' => true]);
+
+        $this->postJson('/api/auth/google', ['credential' => 'x'])->assertStatus(422);
+
+        $this->app['env'] = 'local';
+        $this->postJson('/api/auth/google', ['credential' => 'x'])->assertOk();
+    }
+
     // ---------- อีเมลทดสอบส่วนตัว (เฉพาะเครื่องพัฒนา) ----------
 
     public function test_listed_test_email_can_log_in_in_local_env(): void
@@ -180,5 +285,14 @@ class AuthTest extends TestCase
             'code_hash' => hash_hmac('sha256', $code, config('app.key')),
             'expires_at' => now()->addMinutes(10),
         ], $overrides));
+    }
+
+    public function test_otp_mail_describes_common_devices(): void
+    {
+        $this->assertSame('Safari บน iPhone', OtpCodeMail::describeDevice('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'));
+        $this->assertSame('Chrome บน Android', OtpCodeMail::describeDevice('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'));
+        $this->assertSame('Edge บน Windows', OtpCodeMail::describeDevice('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Edg/131.0'));
+        $this->assertNull(OtpCodeMail::describeDevice(null));
+        $this->assertNull(OtpCodeMail::describeDevice('curl/8.0'));
     }
 }

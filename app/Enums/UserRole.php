@@ -1,9 +1,15 @@
 <?php
 
-namespace App\Enums;
+// ============================================================================
+// ไฟล์: swapu-api/app/Enums/UserRole.php
+// หน้าที่: บทบาทของผู้ใช้ (เก็บใน users.role)
+// ============================================================================
 
+namespace App\Enums; // ที่อยู่ของคลาส
+
+// บทบาทผู้ใช้
 enum UserRole: string
 {
-    case Student = 'student';
-    case Admin = 'admin';
+    case Student = 'student'; // นักศึกษาทั่วไป
+    case Admin = 'admin'; // ผู้ดูแลระบบ
 }

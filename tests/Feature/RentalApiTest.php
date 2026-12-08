@@ -4,9 +4,13 @@ namespace Tests\Feature;
 
 use App\Enums\ProductStatus;
 use App\Enums\RentalStatus;
+use App\Models\Conversation;
+use App\Models\Message;
 use App\Models\Product;
 use App\Models\Rental;
 use App\Models\User;
+use App\Models\UserBlock;
+use App\Models\UserNotification;
 use App\Services\RentalService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -343,6 +347,116 @@ class RentalApiTest extends TestCase
 
         $this->getJson('/api/my/rental-requests')->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.product.deleted', true);
+    }
+
+    // ---------- ทำรายการเช่าผ่านแชท ----------
+
+    public function test_request_opens_chat_with_system_message_and_notifies_owner_with_chat_link(): void
+    {
+        Sanctum::actingAs($this->renter);
+
+        $res = $this->request(2, 4)->assertCreated();
+        $room = Conversation::where('product_id', $this->product->id)->where('buyer_id', $this->renter->id)->firstOrFail();
+
+        $res->assertJsonPath('data.conversation_id', $room->id);
+        $message = Message::where('conversation_id', $room->id)->sole();
+        $this->assertSame(Message::SYSTEM, $message->type);
+        $this->assertStringContainsString('(3 วัน)', $message->body);
+        $this->assertStringContainsString('รวม ฿800', $message->body);
+        $this->assertNotNull($room->fresh()->last_message_at);
+        $this->assertSame("/chats/{$room->id}", UserNotification::where('user_id', $this->owner->id)->sole()->url);
+    }
+
+    public function test_request_reuses_existing_chat_room(): void
+    {
+        $room = Conversation::create(['product_id' => $this->product->id, 'buyer_id' => $this->renter->id]);
+        Sanctum::actingAs($this->renter);
+
+        $this->request(2, 4)->assertCreated()->assertJsonPath('data.conversation_id', $room->id);
+        $this->assertDatabaseCount('conversations', 1);
+    }
+
+    public function test_request_between_blocked_users_still_works_without_chat(): void
+    {
+        UserBlock::create(['blocker_id' => $this->owner->id, 'blocked_id' => $this->renter->id]);
+        Sanctum::actingAs($this->renter);
+
+        $this->request(2, 4)->assertCreated()->assertJsonPath('data.conversation_id', null);
+        $this->assertDatabaseCount('conversations', 0);
+        $this->assertSame('/rentals?tab=requests', UserNotification::where('user_id', $this->owner->id)->sole()->url);
+    }
+
+    public function test_each_action_posts_a_system_message_in_the_chat(): void
+    {
+        Sanctum::actingAs($this->renter);
+        $id = $this->request(2, 4)->json('data.id');
+        $room = Conversation::sole();
+
+        Sanctum::actingAs($this->owner);
+        foreach (['approve', 'pickup', 'return'] as $action) {
+            $this->postJson("/api/rentals/{$id}/{$action}")->assertOk();
+        }
+
+        $bodies = Message::where('conversation_id', $room->id)->orderBy('id')->pluck('body');
+        $this->assertCount(4, $bodies);
+        $this->assertStringContainsString('รับคำขอเช่า', $bodies[1]);
+        $this->assertStringContainsString('ส่งมอบของแล้ว', $bodies[2]);
+        $this->assertStringContainsString('ได้รับของคืนแล้ว', $bodies[3]);
+        $this->assertSame("/chats/{$room->id}", UserNotification::where('user_id', $this->renter->id)->latest('id')->first()->url);
+    }
+
+    public function test_auto_rejected_requests_get_a_message_in_their_own_chat(): void
+    {
+        $other = User::factory()->create();
+        Sanctum::actingAs($other);
+        $this->request(3, 5)->assertCreated();
+        Sanctum::actingAs($this->renter);
+        $id = $this->request(2, 4)->json('data.id');
+
+        Sanctum::actingAs($this->owner);
+        $this->postJson("/api/rentals/{$id}/approve")->assertOk();
+
+        $otherRoom = Conversation::where('buyer_id', $other->id)->sole();
+        $this->assertStringContainsString('ปฏิเสธอัตโนมัติ', Message::where('conversation_id', $otherRoom->id)->latest('id')->first()->body);
+    }
+
+    public function test_chat_room_shows_rental_cards_with_actions_for_each_side(): void
+    {
+        Sanctum::actingAs($this->renter);
+        $this->request(2, 4)->assertCreated();
+        $room = Conversation::sole();
+
+        $this->getJson("/api/conversations/{$room->id}")->assertOk()
+            ->assertJsonCount(1, 'rentals')
+            ->assertJsonPath('rentals.0.status', 'pending')
+            ->assertJsonPath('rentals.0.actions', ['cancel']);
+
+        Sanctum::actingAs($this->owner);
+        $this->getJson("/api/conversations/{$room->id}")->assertOk()
+            ->assertJsonPath('rentals.0.actions', ['approve', 'reject']);
+    }
+
+    public function test_finished_rentals_leave_the_chat_card_once_reviewed(): void
+    {
+        $rental = $this->rental(RentalStatus::Returned);
+        $this->rental(RentalStatus::Cancelled, 6, 7);
+        $room = Conversation::create(['product_id' => $this->product->id, 'buyer_id' => $this->renter->id]);
+        Sanctum::actingAs($this->renter);
+
+        $this->getJson("/api/conversations/{$room->id}")->assertJsonCount(1, 'rentals')
+            ->assertJsonPath('rentals.0.can_review', true);
+
+        $this->postJson("/api/rentals/{$rental->id}/review", ['rating' => 5])->assertCreated();
+        $this->getJson("/api/conversations/{$room->id}")->assertJsonCount(0, 'rentals');
+    }
+
+    public function test_sale_chat_has_no_rental_cards(): void
+    {
+        $sale = Product::factory()->for($this->owner, 'owner')->create();
+        $room = Conversation::create(['product_id' => $sale->id, 'buyer_id' => $this->renter->id]);
+        Sanctum::actingAs($this->renter);
+
+        $this->getJson("/api/conversations/{$room->id}")->assertOk()->assertJsonCount(0, 'rentals');
     }
 
     public function test_routes_require_login(): void
